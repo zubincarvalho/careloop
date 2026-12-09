@@ -77,7 +77,12 @@ def send_due(db: Session, now: datetime) -> list[Reminder]:
         .order_by(Reminder.send_at, Reminder.id)
     ).all()
     for reminder in due:
-        send_plan_message(db, reminder.item.plan, reminder.body, reminder.send_at)
+        item = reminder.item
+        send_plan_message(db, item.plan, reminder.body, reminder.send_at)
         reminder.sent_at = now
+        # A new day's medication reminder reopens yesterday's "done for today".
+        if item.type == "medication" and item.status == "done" and item.completed_at:
+            if item.completed_at.date() < reminder.send_at.date():
+                item.status, item.completed_at = "pending", None
     db.commit()
     return list(due)

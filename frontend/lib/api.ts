@@ -54,6 +54,25 @@ export interface ItemFields {
   frequency: string | null;
 }
 
+export interface PatientTask {
+  id: number;
+  type: ItemType;
+  description: string;
+  due_date: string | null;
+  frequency: string | null;
+  status: "pending" | "done";
+  completed_at: string | null;
+}
+
+export interface PatientPlan {
+  clinic_name: string;
+  approved_at: string;
+  now: string;
+  summary_text: string;
+  tasks: PatientTask[];
+  warning_signs: string[];
+}
+
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_URL}${path}`, {
     ...init,
@@ -86,6 +105,8 @@ export const api = {
     call<Item>(`/items/${id}`, { method: "PATCH", body: JSON.stringify(fields) }),
   deleteItem: (id: number) => call<void>(`/items/${id}`, { method: "DELETE" }),
   addItem: (planId: number, fields: ItemFields) => post<Item>(`/plans/${planId}/items`, fields),
+  patientPlan: (token: string) => call<PatientPlan>(`/p/${token}`),
+  markDone: (token: string, itemId: number) => post<PatientTask>(`/p/${token}/items/${itemId}/done`),
   summary: (planId: number) =>
     post<{ summary_text: string; summary_grade: number }>(`/plans/${planId}/summary`),
   approve: (planId: number, approver_id = "staff-demo") =>

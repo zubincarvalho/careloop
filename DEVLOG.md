@@ -109,3 +109,19 @@
   - Every outbound message belongs to a patient with an approved plan.
 - Mutation check: removing the guard in `send_plan_message` and the status check in the patient router made 2 of the 5 tests fail. Guard restored afterwards.
 - `pytest` 42 passed.
+
+## 2026-12-09 · CL-09 Patient view
+
+- `GET /p/{token}` returns only what the patient page needs: clinic name, approval date, dev clock "now", summary, checklist tasks and warning signs. No phone numbers, note text or source quotes; a test checks this. Non-approved plans return 404, from CL-08.
+- `POST /p/{token}/items/{id}/done` marks a task done, stamped with the dev clock. It returns 404 for another plan's item or a warning sign.
+- Medication "done" means done for today. When the next day's reminder goes out, `send_due` reopens the medication, matching "Reply DONE when finished for today".
+- `/p/[token]` is a 390px mobile page laid out like the patient mockup:
+  - header "Your care plan · From Sample ENT Clinic · Nov 5"
+  - the summary's opening line plus "Check off each step when you finish it."
+  - tap-to-check tasks with "Done today", "By Nov 19" and "Around Dec 17"
+  - the red "Go to the ER if you have" box
+  - a collapsible full summary
+- Differences from the mockup:
+  - The checklist uses the staff-approved item text, like "Schedule CT scan of sinuses, no contrast", not rewritten patient wording like "Book your CT scan". Rewriting it would need unreviewed LLM text.
+  - There is no fake "9:41 · 5G" status bar, since this is a real mobile web page.
+- `pytest` 46 passed.
