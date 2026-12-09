@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Block commits that add anything shaped like real phone numbers, emails, SSNs or DOBs.
+# Enabled by `make setup`, which sets core.hooksPath to .githooks.
+set -e
+cd "$(git rev-parse --show-toplevel)"
+uv run --project backend python scripts/phi_scan.py --staged

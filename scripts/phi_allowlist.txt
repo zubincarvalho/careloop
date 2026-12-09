@@ -1,0 +1,1 @@
+# Exact strings the PHI scan may ignore. Only add invented values, and say why.

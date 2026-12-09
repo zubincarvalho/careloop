@@ -193,3 +193,14 @@
   - `eval-real` runs `make eval` with `LLM_MODE=real` only when the `ANTHROPIC_API_KEY` secret is set. It writes recall, precision and the per-type table to the job summary.
 - Verified locally: the YAML parses, and `make lint`, `make test` (60 passed) and `make eval` (mock, PASS) all succeed. `make phi-scan` lands in CL-15.
 - Not done: the workflow has never run on GitHub, and making these jobs required checks on `main` is a branch protection setting. This repo has no GitHub remote yet and the `gh` CLI is not installed. Once it is pushed, mark `checks` and `e2e` as required in Settings, Branches.
+
+## 2026-12-09 · CL-15 PHI scan
+
+- `scripts/phi_scan.py` scans every git-tracked and untracked, non-ignored text file. With `--staged` it scans only files staged for commit.
+  - It flags phone numbers outside `+1555010xxxx`, emails outside `example.com`, SSN-shaped values, and DOB-shaped dates: labeled DOB or date of birth, and any MM/DD/YYYY.
+  - Exact strings in `scripts/phi_allowlist.txt` are allowed. That file is empty for now.
+  - Binary files and lock files are skipped.
+- `.githooks/pre-commit` runs the staged scan. `make setup` enables it with `git config core.hooksPath .githooks`, and I enabled it in this clone.
+- Probe: staging a file with a non-555 phone number made the hook exit 1 and name the file and line. The probe file was removed.
+- On its first full run the scan caught a DOB-shaped sample in its own test file. The test now builds all bad samples at runtime.
+- `make phi-scan`: passed, 129 files checked. `pytest` 65 passed. This includes 5 scanner tests: synthetic values pass, real-shaped phone, email, SSN and DOB fail, the allowlist works, file and line reporting works, and the repo is clean.
