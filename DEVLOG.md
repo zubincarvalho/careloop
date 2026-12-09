@@ -240,3 +240,8 @@
 - The reflection section is left for Zubin. It still says the build hasn't started, so a red marker at the top of the section asks for an update from this log.
 - No pdflatex on this machine. I installed tectonic, a self-contained TeX engine, with Homebrew. The new `make writeup` target uses pdflatex if present and tectonic otherwise. The PDF is 2 pages, which I checked visually.
 - Checks: `make lint` clean, `make test` 68 passed, `make phi-scan` passed on 142 files.
+
+## 2026-12-09 · Reflection draft in the alpha writeup
+
+- Drafted the reflection in `alpha_release.tex` from this log, at Zubin's request, and removed the red marker. "Planning and specs" and "Turning feedback into guardrails" are kept word for word. "Tools used", "Building the alpha" and "Takeaways" are rewritten to cover the build. They use only facts from this log: the guard mutation check, logged judgment calls like the welcome text, the three bugs the e2e run found, and real mode still untested.
+- The PDF is still 2 pages, checked visually.

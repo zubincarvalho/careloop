@@ -96,16 +96,14 @@ The backlog is tracked locally in \texttt{BACKLOG.md} at the repo root, which is
 }
 
 \section*{Reflection on AI Tool Integration}
-\todo{Zubin: this section predates the build. Update it from DEVLOG.md.}
-
-\textbf{Tools used.} Claude Code so far for planning, documentation and UI mockups; it will also drive implementation.
+\textbf{Tools used.} Claude Code for planning, documentation, UI mockups and the alpha build. One session worked through CL-01 to CL-16, committing after each task and logging every decision and measured number in \texttt{DEVLOG.md}.
 
 \textbf{Planning and specs.} I used Claude to draft the proposal and technical spec in LaTeX, including the architecture diagrams. The first diagrams had overlapping arrows and spilled past the page limit, so each one took a few rounds of compiling, looking at the rendered page, and asking for a fix. It was much faster than writing TikZ by hand, but I still had to check every render myself.
 
 \textbf{Turning feedback into guardrails.} My TA suggested committing the synthetic notes as fixtures, making the extraction eval a required CI check, and keeping agents on synthetic data only. Instead of leaving that as advice, I had Claude write it into \texttt{CLAUDE.md} as hard rules: agents cannot edit expected labels, reminder text is templated rather than generated, and nothing reaches a patient without approval. Writing the context file before any code forced me to make decisions early, like SQLite for the alpha and a fake SMS outbox instead of Twilio.
 
-\textbf{Building the alpha.} Before writing code, I had Claude turn the spec into a \texttt{CLAUDE.md} context file and this backlog, so a Claude Code session can work through tasks CL-01 to CL-16 in order, commit after each one, and log what happened in \texttt{DEVLOG.md}. I also used Claude to mock up the six alpha screens from the spec, which gave me a concrete target for each page before building it. The build itself has not started, so the reflection on implementation will come with the final writeup.
+\textbf{Building the alpha.} The guardrails paid off. Every patient-facing send goes through one guarded function, and to prove the approval tests were real, Claude removed the guard and 2 of the 5 tests failed. Where \texttt{CLAUDE.md} was silent, Claude made a call and logged it for me to review, like a templated welcome text that carries the patient link. Turning the demo flow into a Playwright test found three bugs the unit tests missed, including an item edit that failed silently and a reminder that read ``Time to schedule your schedule CT scan''.
 
-\textbf{Takeaways.} The biggest speedup came from giving the agent a precise spec and backlog to work through. The main cost was checking its choices: it picked defaults like Clerk and Neon that I had to confirm were right for the project, and output that looked fine in code sometimes needed fixing once rendered or run.
+\textbf{Takeaways.} A precise spec, backlog and rule file let the agent build the alpha with little steering, and the log made its choices easy to audit, though I still had to check them. The biggest gap is that everything ran in mock mode, so real extraction accuracy and reading grades wait on an API key, and CI has yet to run on GitHub.
 
 \end{document}
