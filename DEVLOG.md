@@ -94,3 +94,18 @@
 - Measured for the sinusitis demo plan approved on Nov 5 at 9:00 AM: 17 reminders. That is 7 + 7 medication, CT on Nov 7 and Nov 17, and follow-up on Dec 10, which matches the dates in the summary mockup.
 - Mock-mode summary grades over the 12 fixtures, from `test_mock_summaries_and_grades_for_all_fixtures`: 1.5 to 6.3. 11 of 12 are at or below 6. 006 URI scored 6.3. These are mock stand-in summaries. Real-mode summary grades are pending until an API key is available.
 - `pytest` 37 passed.
+
+## 2026-12-09 · CL-08 Approval guard test
+
+- Every patient-facing send goes through one function, `services/sms.send_plan_message`. It raises `UnapprovedPlanError` unless `plan.status == "approved"`.
+- `SmsSender` is a protocol with `FakeSmsSender`, which writes to `MessageLog`, and a `TwilioSmsSender` stub. Both are built here because the guard has to sit on the real send path; CL-10 adds the phone UI on top.
+- `services/reminders.send_due(db, now)` sends due reminders. It also filters to approved plans in SQL, a second layer under the guard.
+- `GET /p/{token}` returns 404 for unknown tokens and for any non-approved plan.
+- `tests/test_approval_guard.py` has 5 tests. Each draft-plan test gives the draft a token, a summary and a due reminder, so approval is the only thing missing.
+  - Direct send on a draft raises and logs nothing.
+  - The reminder runner sends nothing for a draft.
+  - The patient view and mark-done return 404 for a draft.
+  - Control: an approved plan does send all 17 reminders.
+  - Every outbound message belongs to a patient with an approved plan.
+- Mutation check: removing the guard in `send_plan_message` and the status check in the patient router made 2 of the 5 tests fail. Guard restored afterwards.
+- `pytest` 42 passed.

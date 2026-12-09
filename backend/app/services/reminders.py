@@ -2,7 +2,11 @@
 
 from datetime import date, datetime, time, timedelta
 
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
 from app.models import CarePlan, Item, Reminder
+from app.services.sms import send_plan_message
 
 SEND_TIME = time(9, 0)
 MEDICATION_DAYS = 7
@@ -61,3 +65,19 @@ def build_schedule(plan: CarePlan, approved_at: datetime) -> list[Reminder]:
     for item in plan.items:
         reminders.extend(_item_reminders(item, approved_at))
     return reminders
+
+
+def send_due(db: Session, now: datetime) -> list[Reminder]:
+    """Send every unsent reminder with send_at <= now, for approved plans only."""
+    due = db.scalars(
+        select(Reminder)
+        .join(Item)
+        .join(CarePlan)
+        .where(Reminder.sent_at.is_(None), Reminder.send_at <= now, CarePlan.status == "approved")
+        .order_by(Reminder.send_at, Reminder.id)
+    ).all()
+    for reminder in due:
+        send_plan_message(db, reminder.item.plan, reminder.body, reminder.send_at)
+        reminder.sent_at = now
+    db.commit()
+    return list(due)
