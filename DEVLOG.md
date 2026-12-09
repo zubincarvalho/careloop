@@ -184,3 +184,12 @@
 - Real mode: not run. `ANTHROPIC_API_KEY` is not set here. Real-mode recall and precision are pending.
 - `tests/test_eval.py` checks the harness with a deliberately worse extractor that drops one item, adds one false positive and one bad-quote item per fixture. It measured recall 0.76 and precision 0.76, 38 of 50, with 12 dropped for quotes and exit code 1. It also checks the matching rule and the mock-mode pass.
 - `pytest` 60 passed.
+
+## 2026-12-09 · CL-14 CI workflow
+
+- `.github/workflows/ci.yml` has three jobs:
+  - `checks` runs `make lint`, `make test`, `make phi-scan` and `make eval` in mock mode.
+  - `e2e` runs the Playwright demo flow, `make e2e`. The test itself is written after CL-15.
+  - `eval-real` runs `make eval` with `LLM_MODE=real` only when the `ANTHROPIC_API_KEY` secret is set. It writes recall, precision and the per-type table to the job summary.
+- Verified locally: the YAML parses, and `make lint`, `make test` (60 passed) and `make eval` (mock, PASS) all succeed. `make phi-scan` lands in CL-15.
+- Not done: the workflow has never run on GitHub, and making these jobs required checks on `main` is a branch protection setting. This repo has no GitHub remote yet and the `gh` CLI is not installed. Once it is pushed, mark `checks` and `e2e` as required in Settings, Branches.
