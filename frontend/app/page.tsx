@@ -1,19 +1,136 @@
 "use client";
 
+import Link from "next/link";
 import { DevClock } from "@/components/DevClock";
 import { PageHeader, StaffShell } from "@/components/StaffShell";
-import { api } from "@/lib/api";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { api, type DashboardRow } from "@/lib/api";
+import { capitalize, formatPhone, shortDate } from "@/lib/format";
 import { useLoad } from "@/lib/useLoad";
+import { cn } from "@/lib/utils";
+
+function Stat({ value, label, tone }: { value: number; label: string; tone?: string }) {
+  return (
+    <Card className="flex-1" data-testid="stat">
+      <b className={cn("block text-[28px]", tone)}>{value}</b>
+      <span className="text-[13px] text-mute">{label}</span>
+    </Card>
+  );
+}
+
+function Flag({ row }: { row: DashboardRow }) {
+  if (!row.plan_status) return <Badge>No plan</Badge>;
+  if (row.plan_status === "draft") return <Badge tone="warn">Draft · needs approval</Badge>;
+  if (row.overdue.length) return <Badge tone="bad">{row.overdue.length} overdue · call</Badge>;
+  if (row.needs_reply) return <Badge tone="warn">Needs reply</Badge>;
+  return <Badge tone="ok">On track</Badge>;
+}
 
 export default function DashboardPage() {
-  const clock = useLoad(api.clock);
+  const { data, error, reload } = useLoad(api.dashboard);
+  const anyOverdue = (data?.totals.overdue_items ?? 0) > 0;
+  const th = "border-b border-line px-3 py-2.5 text-left text-xs font-semibold uppercase tracking-[.04em] text-mute";
+  const td = "border-b border-line p-3";
+
   return (
     <StaffShell active="dashboard">
       <PageHeader
         title="Clinic dashboard"
         sub="Sample ENT clinic · synthetic data"
-        right={clock.data && <DevClock now={clock.data.now} onAdvanced={clock.reload} />}
+        right={data && <DevClock now={data.now} onAdvanced={reload} />}
       />
+      {error && <p className="text-sm text-bad">{error}</p>}
+      {data && (
+        <>
+          <div className="mb-[18px] flex gap-4">
+            <Stat value={data.totals.active_plans} label="Active care plans" />
+            <Stat value={data.totals.open_items} label="Open items" />
+            {anyOverdue ? (
+              <Stat value={data.totals.overdue_items} label="Overdue items" tone="text-bad" />
+            ) : (
+              <Stat value={data.totals.completed_this_week} label="Completed this week" tone="text-ok" />
+            )}
+            <Stat value={data.totals.replies_needing_staff} label="Replies needing staff" tone="text-warn" />
+          </div>
+          <Card className="p-1">
+            <table className="w-full border-collapse text-sm">
+              <thead>
+                <tr>
+                  <th className={th}>Patient</th>
+                  <th className={th}>Plan</th>
+                  <th className={th}>Progress</th>
+                  <th className={th}>{anyOverdue ? "Overdue" : "Next due"}</th>
+                  <th className={th}>Flags</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.rows.map((row) => (
+                  <tr
+                    key={row.patient.id}
+                    data-testid="patient-row"
+                    className={cn(row.overdue.length > 0 && "bg-[#fff7f7]", "last:[&>td]:border-0")}
+                  >
+                    <td className={td}>
+                      <b>{row.patient.display_name}</b>
+                      {!anyOverdue && (
+                        <>
+                          <br />
+                          <span className="text-xs text-mute">{formatPhone(row.patient.phone)}</span>
+                        </>
+                      )}
+                    </td>
+                    <td className={td}>
+                      {row.plan_id ? (
+                        <Link href={`/plans/${row.plan_id}`} className="hover:underline">
+                          {row.plan_title ?? "Care plan"}
+                        </Link>
+                      ) : (
+                        <Link href="/notes/new" className="text-brand hover:underline">
+                          Add visit note
+                        </Link>
+                      )}
+                    </td>
+                    <td className={td}>
+                      {row.total > 0 && (
+                        <>
+                          <span className="inline-block h-2 w-[120px] overflow-hidden rounded bg-line align-middle">
+                            <i className="block h-full bg-brand" style={{ width: `${(100 * row.done) / row.total}%` }} />
+                          </span>{" "}
+                          {row.done} of {row.total}
+                        </>
+                      )}
+                    </td>
+                    <td className={td}>
+                      {anyOverdue ? (
+                        row.overdue.length ? (
+                          row.overdue.map((o) => (
+                            <div key={o.item_id}>
+                              {capitalize(o.description)} · due {shortDate(o.due_date)}
+                            </div>
+                          ))
+                        ) : (
+                          <span className="text-mute">None</span>
+                        )
+                      ) : row.next_due ? (
+                        `${capitalize(row.next_due.description)} · ${shortDate(row.next_due.due_date)}`
+                      ) : (
+                        <span className="text-mute">None</span>
+                      )}
+                    </td>
+                    <td className={td}>
+                      <Flag row={row} />
+                      {row.needs_reply && row.overdue.length > 0 && (
+                        <Badge tone="warn" className="ml-1">Needs reply</Badge>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Card>
+        </>
+      )}
     </StaffShell>
   );
 }

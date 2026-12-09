@@ -19,7 +19,7 @@ from app.seed import reset_db, seed  # noqa: E402
 def db():
     reset_db()
     with SessionLocal() as session:
-        seed(session)
+        seed(session, with_demo_plans=False)
         yield session
 
 

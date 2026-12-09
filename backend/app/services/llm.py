@@ -34,14 +34,14 @@ def mode() -> str:
 def extract_items(note_text: str) -> list[ExtractedItem]:
     """Return validated items for a note. Quotes are not yet checked against the note."""
     if mode() == "mock":
-        return _mock_extract(note_text)
+        return mock_extract(note_text)
     return _real_extract(note_text)
 
 
 def summarize(items: list[SummaryItem], feedback: str | None = None) -> str:
     """Return a plain-language summary from approved items only."""
     if mode() == "mock":
-        return _mock_summary(items)
+        return mock_summary(items)
     return _real_summary(items, feedback)
 
 
@@ -191,7 +191,7 @@ def _best_quote(description: str, sentences: list[str]) -> str:
     )
 
 
-def _mock_extract(note_text: str) -> list[ExtractedItem]:
+def mock_extract(note_text: str) -> list[ExtractedItem]:
     path = fixture_for(note_text)
     if path is None:
         raise LLMError("mock mode only knows the notes in fixtures/notes/")
@@ -203,7 +203,7 @@ def _mock_extract(note_text: str) -> list[ExtractedItem]:
     ]
 
 
-def _mock_summary(items: list[SummaryItem]) -> str:
+def mock_summary(items: list[SummaryItem]) -> str:
     """Deterministic stand-in for the summary model. Real summaries come from Claude."""
     steps = [i for i in items if i.type != "warning_sign"]
     signs = [i for i in items if i.type == "warning_sign"]

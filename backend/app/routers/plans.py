@@ -1,7 +1,5 @@
 """GET /plans/{id}, POST /plans/{id}/summary, POST /plans/{id}/approve."""
 
-import secrets
-
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -18,10 +16,9 @@ from app.schemas import (
     ReminderOut,
     SummaryOut,
 )
+from app.services.approval import ApprovalError, approve_plan
 from app.services.clock import get_now
 from app.services.llm import LLMError
-from app.services.reminders import WELCOME, build_schedule
-from app.services.sms import send_plan_message
 from app.services.summary import generate_summary
 
 router = APIRouter(tags=["plans"])
@@ -90,20 +87,11 @@ def approve(
 ) -> ApproveOut:
     """Lock the plan and schedule reminders. Staff approve items and summary together."""
     plan = get_plan_or_404(db, plan_id)
-    if plan.status != "draft":
-        raise HTTPException(409, "plan is already approved")
-    if not plan.summary_text:
-        raise HTTPException(409, "generate and review the summary before approving")
-    now = get_now(db)
-    plan.status = "approved"
-    plan.approved_by = (body.approver_id if body else None) or settings.staff_user
-    plan.approved_at = now
-    plan.patient_token = secrets.token_urlsafe(9)
-    reminders = build_schedule(plan, now)
-    db.add_all(reminders)
-    url = f"{settings.frontend_url}/p/{plan.patient_token}"
-    send_plan_message(db, plan, WELCOME.format(clinic=settings.clinic_name, url=url), now)
-    db.commit()
+    approver = (body.approver_id if body else None) or settings.staff_user
+    try:
+        reminders = approve_plan(db, plan, approver, get_now(db))
+    except ApprovalError as e:
+        raise HTTPException(409, str(e)) from e
     return ApproveOut(
         status=plan.status,
         patient_token=plan.patient_token,

@@ -80,6 +80,30 @@ export interface SmsMessage {
   created_at: string;
 }
 
+export interface DashboardRow {
+  patient: Patient;
+  plan_id: number | null;
+  plan_title: string | null;
+  plan_status: "draft" | "approved" | null;
+  done: number;
+  total: number;
+  next_due: { description: string; due_date: string } | null;
+  overdue: { item_id: number; description: string; due_date: string }[];
+  needs_reply: boolean;
+}
+
+export interface Dashboard {
+  now: string;
+  totals: {
+    active_plans: number;
+    open_items: number;
+    completed_this_week: number;
+    overdue_items: number;
+    replies_needing_staff: number;
+  };
+  rows: DashboardRow[];
+}
+
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_URL}${path}`, {
     ...init,
@@ -122,6 +146,7 @@ export const api = {
     });
     if (!res.ok) throw new Error(`${res.status}: ${res.statusText}`);
   },
+  dashboard: () => call<Dashboard>("/dashboard"),
   clock: () => call<{ now: string }>("/dev/clock"),
   runReminders: (now?: string) =>
     post<{ now: string; sent: number; overdue: { item_id: number; description: string }[] }>(

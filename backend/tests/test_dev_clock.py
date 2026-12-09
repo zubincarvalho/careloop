@@ -33,8 +33,12 @@ def test_done_item_is_not_overdue(client):
     assert run(client, "2026-11-21T09:00:00")["overdue"] == []
 
 
-def test_reset_reloads_seed(client):
+def test_reset_reloads_demo_seed(client):
     approved_plan(client)
     assert client.post("/dev/reset").status_code == 200
-    assert client.get("/plans").json() == []
+    plans = client.get("/plans").json()
+    assert sorted(p["patient"]["display_name"] for p in plans) == ["James Chen", "Priya Shah"]
+    assert all(p["status"] == "approved" for p in plans)
     assert client.get("/dev/clock").json()["now"] == "2026-11-05T09:00:00"
+    james = client.get("/dev/outbox", params={"patient_id": 2}).json()
+    assert james[-1]["direction"] == "in"

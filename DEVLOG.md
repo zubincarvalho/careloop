@@ -155,3 +155,20 @@
 - The CL-08 guard test now requires `/dev/run-reminders` to return 200 with 0 sent for a draft plan. While the endpoint did not exist it tolerated a 404.
 - Measured: advancing the approved sinusitis plan from Nov 5 to Nov 7 sends 5 reminders, 2 medications on each of Nov 6 and Nov 7 plus the CT reminder. The CT item is not overdue on Nov 19, its due date, and is overdue on Nov 21.
 - `pytest` 55 passed.
+
+## 2026-12-09 · CL-12 Clinic dashboard
+
+- `GET /dashboard` returns the dev clock, totals and one row per patient.
+  - Totals: active plans, open items, completed this week, overdue items, replies needing staff.
+  - Each row: plan title and status, progress as done of total non-warning items, next due test, referral or follow-up, overdue items, and the needs-reply flag.
+  - Optional `?flag=overdue|needs_reply` filter, standing in for the spec's "filters".
+- The dashboard page matches the two mockup states. Normally it shows "Completed this week" and a "Next due" column. Once anything is overdue, it switches to the "Overdue items" stat in red, an "Overdue" column, a tinted row and a "N overdue · call" chip.
+  - Other flags: "Needs reply", "On track", "Draft · needs approval", and "No plan" with an "Add visit note" link.
+- The demo seed now matches the dashboard mockup more closely:
+  - James Chen has an approved hearing loss plan and Priya Shah an approved post-op tonsillectomy plan, both dated Mon Nov 2. Maria Lopez has no plan, because the demo creates it.
+  - The seed runs reminders to Nov 5. Priya replies DONE and James texts a question, so one patient shows "Needs reply".
+  - The seed uses the fixture-backed mock path directly, so it never calls the real LLM.
+- Approval logic moved into `services/approval.py` so the endpoint and the seed share one path. Unit tests seed bare patients with `with_demo_plans=False`.
+- Added a simple `/plans` list behind the "Care plans" nav link.
+- Measured on the seed: 2 active plans, 5 open items, 1 completed this week, 1 reply needing staff. After advancing to Nov 11, James's audiogram, due Nov 9, is the 1 overdue item.
+- `pytest` 57 passed.
