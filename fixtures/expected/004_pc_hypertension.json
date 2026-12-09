@@ -1,0 +1,5 @@
+[
+  {"type": "medication", "description": "lisinopril 20 mg daily", "due_in_days": 0, "frequency": "daily"},
+  {"type": "test", "description": "BMP blood test to check potassium and creatinine", "due_in_days": 7, "frequency": null},
+  {"type": "follow_up", "description": "return visit for blood pressure recheck", "due_in_days": 28, "frequency": null}
+]

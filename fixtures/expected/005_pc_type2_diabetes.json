@@ -1,0 +1,8 @@
+[
+  {"type": "medication", "description": "metformin 500 mg twice daily with meals", "due_in_days": 0, "frequency": "twice daily"},
+  {"type": "medication", "description": "atorvastatin 20 mg nightly", "due_in_days": 0, "frequency": "nightly"},
+  {"type": "test", "description": "repeat A1c", "due_in_days": 90, "frequency": null},
+  {"type": "referral", "description": "diabetes education class", "due_in_days": 30, "frequency": null},
+  {"type": "referral", "description": "ophthalmology for dilated eye exam", "due_in_days": 28, "frequency": null},
+  {"type": "follow_up", "description": "return visit", "due_in_days": 90, "frequency": null}
+]

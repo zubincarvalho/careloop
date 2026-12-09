@@ -1,0 +1,5 @@
+[
+  {"type": "medication", "description": "ciprofloxacin-dexamethasone ear drops, 4 drops right ear twice daily for 7 days", "due_in_days": 0, "frequency": "twice daily"},
+  {"type": "follow_up", "description": "return visit if not resolved", "due_in_days": 10, "frequency": null},
+  {"type": "warning_sign", "description": "spreading redness, fever, or severe pain", "due_in_days": null, "frequency": null}
+]

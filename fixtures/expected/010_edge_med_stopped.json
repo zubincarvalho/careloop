@@ -1,0 +1,7 @@
+[
+  {"type": "medication", "description": "stop HCTZ", "due_in_days": 0, "frequency": null},
+  {"type": "medication", "description": "amlodipine 10 mg daily", "due_in_days": 0, "frequency": "daily"},
+  {"type": "test", "description": "BMP blood test", "due_in_days": 14, "frequency": null},
+  {"type": "follow_up", "description": "return visit", "due_in_days": 28, "frequency": null},
+  {"type": "warning_sign", "description": "fainting or chest pain", "due_in_days": null, "frequency": null}
+]

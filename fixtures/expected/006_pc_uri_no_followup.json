@@ -1,0 +1,4 @@
+[
+  {"type": "medication", "description": "acetaminophen 650 mg every 6 hours as needed for fever or aches", "due_in_days": 0, "frequency": "every 6 hours as needed"},
+  {"type": "warning_sign", "description": "fever over 101 for more than 3 days, shortness of breath, or symptoms beyond 10 days", "due_in_days": null, "frequency": null}
+]

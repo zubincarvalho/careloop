@@ -1,0 +1,7 @@
+[
+  {"type": "medication", "description": "furosemide 40 mg daily", "due_in_days": 0, "frequency": "daily"},
+  {"type": "test", "description": "BMP blood test", "due_in_days": 7, "frequency": null},
+  {"type": "referral", "description": "cardiac rehab", "due_in_days": null, "frequency": null},
+  {"type": "follow_up", "description": "return visit", "due_in_days": 14, "frequency": null},
+  {"type": "warning_sign", "description": "weight up more than 3 lb in a day or 5 lb in a week", "due_in_days": null, "frequency": null}
+]

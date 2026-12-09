@@ -1,0 +1,6 @@
+[
+  {"type": "medication", "description": "acetaminophen 500 mg every 6 hours as needed for pain", "due_in_days": 0, "frequency": "every 6 hours as needed"},
+  {"type": "medication", "description": "ibuprofen 400 mg every 8 hours with food for 5 days", "due_in_days": 0, "frequency": "every 8 hours"},
+  {"type": "follow_up", "description": "post-op visit", "due_in_days": 14, "frequency": null},
+  {"type": "warning_sign", "description": "bleeding from the mouth or throat, fever over 101.5, or unable to drink fluids", "due_in_days": null, "frequency": null}
+]

@@ -1,0 +1,8 @@
+[
+  {"type": "medication", "description": "metoprolol succinate 50 mg daily", "due_in_days": 0, "frequency": "daily"},
+  {"type": "medication", "description": "apixaban 5 mg twice daily", "due_in_days": 0, "frequency": "twice daily"},
+  {"type": "test", "description": "14-day Holter monitor", "due_in_days": 7, "frequency": null},
+  {"type": "test", "description": "echocardiogram", "due_in_days": 14, "frequency": null},
+  {"type": "follow_up", "description": "cardiology return visit", "due_in_days": 42, "frequency": null},
+  {"type": "warning_sign", "description": "chest pain, fainting, or stroke signs such as face drooping or arm weakness", "due_in_days": null, "frequency": null}
+]

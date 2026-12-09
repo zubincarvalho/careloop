@@ -18,3 +18,18 @@
   - A one-row `DevClock` table. Every time-dependent path reads "now" from it, so the dev clock survives restarts.
 - `make seed` resets the SQLite db and loads Maria Lopez, James Chen and Priya Shah with `+1555010xxxx` numbers. It sets the dev clock to Thu Nov 5 2026 9:00 AM to line up with the mockup dates. Seeded care plans for James and Priya are added once extraction and approval exist.
 - Tests run against a temp SQLite file in mock mode. `pytest` 3 passed.
+
+## 2026-12-09 · CL-03 Synthetic fixtures
+
+- 12 invented note and label pairs in `fixtures/`. 001 is copied verbatim from CLAUDE.md.
+  - ENT: 001 sinusitis, 002 hearing loss, 003 post-op tonsillectomy, 012 otitis externa.
+  - Primary care: 004 hypertension, 005 type 2 diabetes, 006 viral URI with no follow-up.
+  - Cardiology follow-up: 007 AFib, 008 heart failure.
+  - Edge cases: 009 conflicting instructions where cetirizine is changed to loratadine in an addendum, 010 a medication being stopped, 011 vague timing like "in the next few weeks".
+- Labeling choices Zubin may want to check:
+  - Vague timing is labeled `due_in_days: null`, not a guess.
+  - The superseded cetirizine in 009 is not an expected item.
+  - "Stop HCTZ" in 010 is a medication item with `frequency: null`.
+  - Non-item advice like "keep ear dry" in 012 and "daily weights" in 008 is left in the notes as hard negatives. Only the call-if threshold in 008 is labeled, as a warning sign.
+- 50 expected items in total, counted by script. Notes contain no names, dates of birth or contact details.
+- `tests/test_fixtures.py` checks every note has a well-formed label file. `pytest` 5 passed.

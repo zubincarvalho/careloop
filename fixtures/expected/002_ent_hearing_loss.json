@@ -1,0 +1,6 @@
+[
+  {"type": "test", "description": "audiogram", "due_in_days": 7, "frequency": null},
+  {"type": "referral", "description": "audiology referral for hearing aid evaluation", "due_in_days": 10, "frequency": null},
+  {"type": "follow_up", "description": "return visit to review audiogram", "due_in_days": 28, "frequency": null},
+  {"type": "warning_sign", "description": "sudden hearing loss, ear drainage, or dizziness", "due_in_days": null, "frequency": null}
+]

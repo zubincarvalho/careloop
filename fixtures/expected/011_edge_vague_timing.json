@@ -1,0 +1,6 @@
+[
+  {"type": "medication", "description": "naproxen 500 mg twice daily with food for up to 10 days", "due_in_days": 0, "frequency": "twice daily"},
+  {"type": "referral", "description": "physical therapy", "due_in_days": null, "frequency": null},
+  {"type": "follow_up", "description": "recheck if not improving", "due_in_days": null, "frequency": null},
+  {"type": "warning_sign", "description": "leg weakness, groin numbness, or loss of bladder control", "due_in_days": null, "frequency": null}
+]
