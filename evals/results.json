@@ -1,0 +1,165 @@
+{
+  "mode": "mock",
+  "model": null,
+  "run_at": "2026-12-09T10:15:38+00:00",
+  "fixtures": 12,
+  "recall": 1.0,
+  "precision": 1.0,
+  "tp": 50,
+  "fp": 0,
+  "fn": 0,
+  "dropped_for_quote": 0,
+  "thresholds": {
+    "recall": 0.95,
+    "precision": 0.9,
+    "match": 70
+  },
+  "per_type": {
+    "medication": {
+      "tp": 17,
+      "fp": 0,
+      "fn": 0,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "test": {
+      "tp": 8,
+      "fp": 0,
+      "fn": 0,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "referral": {
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "follow_up": {
+      "tp": 11,
+      "fp": 0,
+      "fn": 0,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "warning_sign": {
+      "tp": 9,
+      "fp": 0,
+      "fn": 0,
+      "recall": 1.0,
+      "precision": 1.0
+    }
+  },
+  "errors": [],
+  "per_fixture": [
+    {
+      "fixture": "001_ent_sinusitis",
+      "expected": 5,
+      "predicted": 5,
+      "matched": 5,
+      "dropped_for_quote": 0,
+      "false_positives": [],
+      "missed": []
+    },
+    {
+      "fixture": "002_ent_hearing_loss",
+      "expected": 4,
+      "predicted": 4,
+      "matched": 4,
+      "dropped_for_quote": 0,
+      "false_positives": [],
+      "missed": []
+    },
+    {
+      "fixture": "003_ent_tonsillectomy_postop",
+      "expected": 4,
+      "predicted": 4,
+      "matched": 4,
+      "dropped_for_quote": 0,
+      "false_positives": [],
+      "missed": []
+    },
+    {
+      "fixture": "004_pc_hypertension",
+      "expected": 3,
+      "predicted": 3,
+      "matched": 3,
+      "dropped_for_quote": 0,
+      "false_positives": [],
+      "missed": []
+    },
+    {
+      "fixture": "005_pc_type2_diabetes",
+      "expected": 6,
+      "predicted": 6,
+      "matched": 6,
+      "dropped_for_quote": 0,
+      "false_positives": [],
+      "missed": []
+    },
+    {
+      "fixture": "006_pc_uri_no_followup",
+      "expected": 2,
+      "predicted": 2,
+      "matched": 2,
+      "dropped_for_quote": 0,
+      "false_positives": [],
+      "missed": []
+    },
+    {
+      "fixture": "007_cardio_afib_followup",
+      "expected": 6,
+      "predicted": 6,
+      "matched": 6,
+      "dropped_for_quote": 0,
+      "false_positives": [],
+      "missed": []
+    },
+    {
+      "fixture": "008_cardio_heart_failure",
+      "expected": 5,
+      "predicted": 5,
+      "matched": 5,
+      "dropped_for_quote": 0,
+      "false_positives": [],
+      "missed": []
+    },
+    {
+      "fixture": "009_edge_conflicting_instructions",
+      "expected": 3,
+      "predicted": 3,
+      "matched": 3,
+      "dropped_for_quote": 0,
+      "false_positives": [],
+      "missed": []
+    },
+    {
+      "fixture": "010_edge_med_stopped",
+      "expected": 5,
+      "predicted": 5,
+      "matched": 5,
+      "dropped_for_quote": 0,
+      "false_positives": [],
+      "missed": []
+    },
+    {
+      "fixture": "011_edge_vague_timing",
+      "expected": 4,
+      "predicted": 4,
+      "matched": 4,
+      "dropped_for_quote": 0,
+      "false_positives": [],
+      "missed": []
+    },
+    {
+      "fixture": "012_ent_otitis_externa",
+      "expected": 3,
+      "predicted": 3,
+      "matched": 3,
+      "dropped_for_quote": 0,
+      "false_positives": [],
+      "missed": []
+    }
+  ]
+}

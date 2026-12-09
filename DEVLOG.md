@@ -172,3 +172,15 @@
 - Added a simple `/plans` list behind the "Care plans" nav link.
 - Measured on the seed: 2 active plans, 5 open items, 1 completed this week, 1 reply needing staff. After advancing to Nov 11, James's audiogram, due Nov 9, is the 1 overdue item.
 - `pytest` 57 passed.
+
+## 2026-12-09 · CL-13 Extraction eval script
+
+- `evals/run_eval.py` runs the app's extraction path on every fixture: `llm.extract_items` plus the source-quote filter. It scores against `fixtures/expected/`.
+  - A match needs the same type and `rapidfuzz.fuzz.token_set_ratio` of at least 70 on lowercased descriptions.
+  - Matching is one-to-one, highest score first.
+  - It prints recall and precision per type and overall, plus the count dropped for missing quotes, and writes `evals/results.json` with per-fixture misses and false positives.
+  - Exit code 1 if recall < 0.95 or precision < 0.90, 2 if any fixture errors.
+- Mock mode, `LLM_MODE=mock make eval`: recall 1.00, precision 1.00, 50 TP, 0 FP, 0 FN over 12 fixtures. This only checks the harness.
+- Real mode: not run. `ANTHROPIC_API_KEY` is not set here. Real-mode recall and precision are pending.
+- `tests/test_eval.py` checks the harness with a deliberately worse extractor that drops one item, adds one false positive and one bad-quote item per fixture. It measured recall 0.76 and precision 0.76, 38 of 50, with 12 dropped for quotes and exit code 1. It also checks the matching rule and the mock-mode pass.
+- `pytest` 60 passed.
