@@ -5,6 +5,7 @@
 \usepackage{tabularx}
 \usepackage{xltabular}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage{graphicx}
 \usepackage[table]{xcolor}
 \usepackage{tikz}
@@ -30,9 +31,9 @@
 % Screenshot slot: shows the image if it exists, otherwise a labeled placeholder box
 \newcommand{\shot}[2]{%
   \begin{minipage}[t]{0.32\linewidth}\centering
-  \IfFileExists{screenshots/#1.png}%
-    {\includegraphics[width=\linewidth,height=3.0cm,keepaspectratio]{screenshots/#1.png}}%
-    {\fbox{\parbox[c][2.8cm][c]{0.92\linewidth}{\centering\scriptsize\color{red!75!black} screenshots/#1.png\\ not added yet}}}\\[1pt]
+  \IfFileExists{../screenshots/#1.png}%
+    {\includegraphics[width=\linewidth,height=3.0cm,keepaspectratio]{../screenshots/#1.png}}%
+    {\fbox{\parbox[c][2.8cm][c]{0.92\linewidth}{\centering\scriptsize\color{red!75!black} docs/screenshots/#1.png\\ missing}}}\\[1pt]
   {\scriptsize #2}
   \end{minipage}}
 
@@ -44,9 +45,9 @@ CS146S Autumn 2026 Final Project \quad Zubin Carvalho
 \end{center}
 
 \section*{Early Working Demo}
-CareLoop turns a physician's visit note into a staff-approved care plan, then sends the patient a plain-language summary and timed reminders while the clinic tracks completion on a dashboard. Implementation of the alpha is in progress: every backlog task below is still To Do, so this draft shows design mockups of the six alpha screens with synthetic sample data in place of screenshots. They define what the first working build has to show, and real screenshots and a demo video will replace them once the build runs locally with \texttt{make dev}.
+CareLoop turns a physician's visit note into a staff-approved care plan, then sends the patient a plain-language summary and timed reminders while the clinic tracks completion on a dashboard. The alpha runs locally with \texttt{make dev}: a FastAPI backend on SQLite and a Next.js frontend. All data is synthetic. The screenshots below come from the running app, captured by a Playwright test.
 
-\textbf{Target demo flow.} A staff user pastes a synthetic ENT sinusitis note. The extraction service returns medications, a CT order, a follow-up visit and warning signs, each with the exact sentence it came from. Staff edit one item, generate the summary, and approve. The patient opens the plan from a token link. A dev clock advances two days, the CT reminder appears on a simulated phone, the patient replies DONE, and the dashboard updates. Advancing past a due date raises an overdue flag.
+\textbf{Demo flow.} This flow works end to end, and \texttt{frontend/e2e/demo\_flow.spec.ts} runs it as a Playwright test. A staff user pastes a synthetic ENT sinusitis note. The extraction service returns medications, a CT order, a follow-up visit and warning signs, each with the exact sentence it came from. Staff edit one item, generate the summary, and approve. The patient opens the plan from a token link. A dev clock advances two days, the CT reminder appears on a simulated phone, the patient replies DONE, and the dashboard updates. Advancing past a due date raises an overdue flag.
 
 \vspace{2pt}
 \begin{center}
@@ -56,43 +57,47 @@ CareLoop turns a physician's visit note into a staff-approved care plan, then se
 \shot{patient}{4. Patient view on a phone}\hfill
 \shot{phone}{5. Simulated SMS thread}\hfill
 \shot{overdue}{6. Overdue flag after the dev clock advances}\\[2pt]
-{\scriptsize\itshape Figure 1: Design mockups with invented patients and phone numbers in the 555-010 test range.}
+{\scriptsize\itshape Figure 1: Screenshots of the running alpha, captured by Playwright, with invented patients and phone numbers in the 555-010 test range.}
 \end{center}
 
-\textbf{Planned alpha scope.} The table shows what the alpha will include and what stays a placeholder.
+\textbf{Alpha scope.} Status reflects the running build. Extraction and summaries run in mock mode, which returns fixture outputs; real Claude calls have not been run yet.
 
 {\footnotesize
 \renewcommand{\arraystretch}{0.95}
 \begin{tabularx}{\linewidth}{@{}l l X@{}}
 \toprule
-\textbf{Feature} & \textbf{Alpha scope} & \textbf{Notes} \\
+\textbf{Feature} & \textbf{Status} & \textbf{Notes} \\
 \midrule
-Note intake and LLM extraction & \stat{func}{Full} & Tool calling with schema validation; items without a matching source quote are dropped \\
-Staff review, edit and approval & \stat{func}{Full} & Nothing reaches the patient view or SMS until a plan is approved, enforced by a test \\
-Plain-language summary & \stat{func}{Full} & Built from approved items only; shows reading grade, target 6 or lower \\
-Patient view & \stat{func}{Full} & Token link, mobile layout, mark-done buttons \\
-Clinic dashboard & \stat{func}{Full} & Item counts, overdue flags, replies that need staff \\
-Extraction eval and CI & \stat{func}{Full} & 12 fixtures for alpha, 40 for final; recall and precision will be reported once the eval runs \\
-SMS reminders & \stat{place}{Placeholder} & Fake SMS outbox and simulated phone page; Twilio is a stub \\
+Note intake and LLM extraction & \stat{func}{Functional} & Schema-validated tool calling; items without a matching source quote are dropped \\
+Staff review, edit and approval & \stat{func}{Functional} & Approval locks the plan; tests check nothing reaches the patient before it \\
+Plain-language summary & \stat{func}{Functional} & Built from approved items only; reading grade 4.1 for the demo plan \\
+Patient view & \stat{func}{Functional} & Token link, mobile layout, mark-done buttons \\
+Clinic dashboard & \stat{func}{Functional} & Item counts, overdue flags, replies that need staff, which staff can mark handled \\
+Extraction eval and CI & \stat{func}{Functional} & 12 fixtures, 50 items; the CI workflow passes locally but has not run on GitHub \\
+SMS reminders & \stat{place}{Placeholder} & Templated texts go to a fake outbox shown on a simulated phone page; Twilio is a stub \\
 Reminder scheduling & \stat{place}{Placeholder} & Dev clock button instead of a background worker \\
-Staff login & \stat{none}{Deferred} & Hardcoded demo staff user; Clerk planned for beta \\
-Postgres and deployment & \stat{none}{Deferred} & SQLite locally; Neon, Render and Vercel planned for beta \\
-Patient Q\&A, Spanish, caregivers & \stat{none}{Deferred} & Stretch goals \\
+Staff login & \stat{none}{Not Started} & Hardcoded \texttt{staff-demo} user; Clerk planned for beta \\
+Postgres and deployment & \stat{none}{Not Started} & SQLite locally; Neon, Render and Vercel planned for beta \\
+Patient Q\&A, Spanish, caregivers & \stat{none}{Not Started} & Stretch goals \\
 \bottomrule
 \end{tabularx}
 }
 
+\textbf{Eval results.} \texttt{evals/run\_eval.py} matches predicted items to expected ones by type and fuzzy description match. Mock mode scores recall 1.00 and precision 1.00 on all 50 items, which only confirms the harness works; a deliberately degraded extractor scored 0.76 on both and failed the run. Real-mode recall and precision are pending, since no API key was set.
+
 \section*{Documented Backlog}
-The backlog is tracked locally in \texttt{BACKLOG.md} at the repo root, which is version controlled with the code so every status change shows up in the commit history. Each task has an ID, title, description, status, priority and milestone. The assignee for every task is Zubin Carvalho, since this is a solo project. \texttt{build\_backlog.py} renders the file into the table below, so the writeup always matches the repo. Claude Code is told in \texttt{CLAUDE.md} to update a task's status and add a \texttt{DEVLOG.md} entry when it finishes one.
+The backlog is tracked locally in \texttt{BACKLOG.md} at the repo root, which is version controlled with the code so every status change shows up in the commit history. Each task has an ID, title, description, status, priority and milestone. The assignee for every task is Zubin Carvalho, so the table omits that column. \texttt{build\_backlog.py} renders the file into the table below, so the writeup always matches the repo. Claude Code is told in \texttt{CLAUDE.md} to update a task's status and add a \texttt{DEVLOG.md} entry when it finishes one.
 
 \textbf{Current counts.} \input{backlog_summary.tex}
 
 {\scriptsize
-\renewcommand{\arraystretch}{1.0}
+\renewcommand{\arraystretch}{1.0}\setlength{\tabcolsep}{3pt}
 \input{backlog_table.tex}
 }
 
 \section*{Reflection on AI Tool Integration}
+\todo{Zubin: this section predates the build. Update it from DEVLOG.md.}
+
 \textbf{Tools used.} Claude Code so far for planning, documentation and UI mockups; it will also drive implementation.
 
 \textbf{Planning and specs.} I used Claude to draft the proposal and technical spec in LaTeX, including the architecture diagrams. The first diagrams had overlapping arrows and spilled past the page limit, so each one took a few rounds of compiling, looking at the rendered page, and asking for a fix. It was much faster than writing TikZ by hand, but I still had to check every render myself.

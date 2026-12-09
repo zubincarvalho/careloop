@@ -23,7 +23,7 @@ Milestones: **Alpha**, then **Beta**, then **Final**, built in that order.
 | CL-13 | Extraction eval script | `evals/run_eval.py` with recall and precision per type, threshold exit code, results.json. | Done | High |
 | CL-14 | CI workflow | GitHub Actions running lint, tests, PHI scan and mock eval as required checks on main. | Done | Medium |
 | CL-15 | PHI scan | `scripts/phi_scan.py` and a pre-commit hook. | Done | Medium |
-| CL-16 | Alpha screenshots and writeup | Playwright screenshots of the demo flow and `docs/alpha_release.tex` compiled to PDF. | To Do | High |
+| CL-16 | Alpha screenshots and writeup | Playwright screenshots of the demo flow and `docs/alpha_release.tex` compiled to PDF. | Done | High |
 
 ## Beta
 

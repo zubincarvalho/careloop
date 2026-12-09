@@ -1,0 +1,40 @@
+\begin{xltabular}{\linewidth}{@{}l >{\raggedright}p{3.1cm} >{\raggedright\arraybackslash}X l l@{}}
+\toprule
+\textbf{ID} & \textbf{Title} & \textbf{Description} & \textbf{Status} & \textbf{Priority} \\
+\midrule\endhead
+\multicolumn{5}{@{}l}{\textbf{Alpha}} \\
+CL-01 & Repo scaffold & Create the layout in CLAUDE.md, Makefile, .env.example, README, empty DEVLOG.md. & \stat{done}{Done} & High \\
+CL-02 & Data model and seed & SQLAlchemy models for Patient, Note, CarePlan, Item, Reminder, MessageLog on SQLite. & \stat{done}{Done} & High \\
+CL-03 & Synthetic fixtures & Write 12 synthetic visit notes with expected item JSON, covering ENT, primary care, cardiology and the edge cases listed in CLAUDE.md. & \stat{done}{Done} & High \\
+CL-04 & LLM wrapper with mock mode & \texttt{services/llm.py} with real Anthropic calls and a mock mode that returns fixture outputs. & \stat{done}{Done} & High \\
+CL-05 & Extraction endpoint & \texttt{POST /notes} and \texttt{POST /notes/\{id\}/extract} returning validated items with source quotes. & \stat{done}{Done} & High \\
+CL-06 & Staff review page & Next.js page listing draft items with their source quotes, inline edit, delete, and add item. & \stat{done}{Done} & High \\
+CL-07 & Summary and approval & \texttt{POST /plans/\{id\}/summary} from approved items with reading grade; \texttt{POST /plans/\{id\}/approve} locks the plan, creates a patient token and reminders. & \stat{done}{Done} & High \\
+CL-08 & Approval guard test & Test that no SMS is sent and no patient view loads for a plan in draft status. & \stat{done}{Done} & High \\
+CL-09 & Patient view & \texttt{/p/[token]} mobile page showing summary, checklist and warning signs, with mark done buttons. & \stat{done}{Done} & High \\
+CL-10 & Fake SMS and phone simulator & FakeSmsSender writing to MessageLog, \texttt{/dev/phone} page showing the thread, reply box posting to the SMS webhook. & \stat{done}{Done} & High \\
+CL-11 & Reminder runner with dev clock & \texttt{POST /dev/run-reminders?now=} sends due reminders and marks overdue items. & \stat{done}{Done} & Medium \\
+CL-12 & Clinic dashboard & Patients with item counts, overdue flags and ``needs staff reply'' flags. & \stat{done}{Done} & High \\
+CL-13 & Extraction eval script & \texttt{evals/run\_eval.py} with recall and precision per type, threshold exit code, results.json. & \stat{done}{Done} & High \\
+CL-14 & CI workflow & GitHub Actions running lint, tests, PHI scan and mock eval as required checks on main. & \stat{done}{Done} & Medium \\
+CL-15 & PHI scan & \texttt{scripts/phi\_scan.py} and a pre-commit hook. & \stat{done}{Done} & Medium \\
+CL-16 & Alpha screenshots and writeup & Playwright screenshots of the demo flow and \texttt{docs/alpha\_release.tex} compiled to PDF. & \stat{done}{Done} & High \\
+\midrule
+\multicolumn{5}{@{}l}{\textbf{Beta}} \\
+CL-17 & Expand fixtures to 40 & Add 28 more synthetic notes, including harder edge cases and messy abbreviations. & \stat{todo}{To Do} & High \\
+CL-18 & Real-mode eval in CI & CI job that runs real extraction when the API key secret is set and posts scores on the PR. & \stat{todo}{To Do} & Medium \\
+CL-19 & Prompt iteration & Improve the extraction prompt until real-mode recall reaches 0.95 and precision 0.90. & \stat{todo}{To Do} & High \\
+CL-20 & Postgres and deploy & Move to Postgres on Neon, deploy backend to Render and frontend to Vercel. & \stat{todo}{To Do} & Medium \\
+CL-21 & Staff auth & Clerk login for staff pages; patient pages stay token-only. & \stat{todo}{To Do} & Medium \\
+CL-22 & Twilio integration & Real TwilioSmsSender with signature verification, sending only to a verified test number. & \stat{todo}{To Do} & Medium \\
+CL-23 & Background reminder worker & Replace the dev clock button with a scheduler that runs every minute in deployed environments. & \stat{todo}{To Do} & Medium \\
+\midrule
+\multicolumn{5}{@{}l}{\textbf{Final}} \\
+CL-24 & Usability test & Timed walkthrough with 3 classmates acting as staff to measure review time per note. & \stat{todo}{To Do} & High \\
+CL-25 & Simulated two-week run & Script that drives the dev clock over 14 days and checks every incomplete item gets flagged. & \stat{todo}{To Do} & Medium \\
+CL-26 & Grounded patient Q\&A & Stretch. Patient asks a question by SMS; answer only from the approved plan and escalate anything clinical. & \stat{todo}{To Do} & Low \\
+CL-27 & Spanish summaries & Stretch. Summary and reminder templates in Spanish. & \stat{todo}{To Do} & Low \\
+CL-28 & Caregiver access & Stretch. Second phone number per patient that receives the same reminders. & \stat{todo}{To Do} & Low \\
+CL-29 & Final demo and report & Recorded demo video and final writeup with real metrics. & \stat{todo}{To Do} & High \\
+\bottomrule
+\end{xltabular}

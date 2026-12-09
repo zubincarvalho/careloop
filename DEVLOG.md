@@ -230,3 +230,13 @@
 - Staff can't type a reply in the app. They call the patient from the clinic line, so no free text goes out by SMS. This keeps rule 4: every outbound SMS is still templated.
 - Each dashboard row now includes a `replies` list with that patient's flagged texts.
 - Tests: 2 new backend tests, 68 passed. The e2e demo flow gained a step after step 8 that opens James's reply and marks it handled; `make e2e` passes. Screenshots are unchanged.
+
+## 2026-12-09 · CL-16: alpha screenshots and writeup
+
+- `docs/writeups/alpha_release.tex` now shows the six real screenshots from `docs/screenshots/` instead of the design mockups. The intro and demo flow describe the working build.
+- The scope table's status column now reads Functional, Placeholder or Not Started. Six features are Functional, two Placeholder, three Not Started. Notes say plainly that extraction and summaries were tested in mock mode only and that CI has not run on GitHub.
+- New "Eval results" paragraph with measured numbers only: mock recall 1.00 and precision 1.00 on 50 items, the degraded-extractor check at 0.76, and real-mode results marked pending.
+- The writeup's input files `backlog_table.tex` and `backlog_summary.tex` were missing, along with `build_backlog.py`, which renders them. I wrote `scripts/build_backlog.py`: it reads BACKLOG.md and writes the first sentence of each description. The Assignee column is gone to fit the page limit, since every task is Zubin's and the text says so.
+- The reflection section is left for Zubin. It still says the build hasn't started, so a red marker at the top of the section asks for an update from this log.
+- No pdflatex on this machine. I installed tectonic, a self-contained TeX engine, with Homebrew. The new `make writeup` target uses pdflatex if present and tectonic otherwise. The PDF is 2 pages, which I checked visually.
+- Checks: `make lint` clean, `make test` 68 passed, `make phi-scan` passed on 142 files.
