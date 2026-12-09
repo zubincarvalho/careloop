@@ -33,3 +33,19 @@
   - Non-item advice like "keep ear dry" in 012 and "daily weights" in 008 is left in the notes as hard negatives. Only the call-if threshold in 008 is labeled, as a warning sign.
 - 50 expected items in total, counted by script. Notes contain no names, dates of birth or contact details.
 - `tests/test_fixtures.py` checks every note has a well-formed label file. `pytest` 5 passed.
+
+## 2026-12-09 · CL-04 LLM wrapper with mock mode
+
+- `services/llm.py` has two entry points, `extract_items(note_text)` and `summarize(items)`, and reads `LLM_MODE` from env.
+- Real mode calls Claude through the `anthropic` SDK. The model comes from `CARELOOP_MODEL`, default `claude-opus-5-5`.
+  - Extraction uses a strict tool, `record_care_plan_items`, whose JSON schema matches `ExtractedItem`.
+  - Current models reject forced `tool_choice`, so the call uses `auto` and the prompt names the tool.
+  - Output is validated with Pydantic. If it fails, or no tool call comes back, the call retries once with the error, then raises `LLMError`.
+  - Server-side refusal fallback is on: beta `server-side-fallback-2026-07-01` with `fallbacks="default"`.
+  - Prompts live in `app/prompts/`.
+- Real mode is untested: `ANTHROPIC_API_KEY` is not set on this machine.
+- Mock mode finds the fixture by a whitespace-normalized SHA-256 of the note text and returns `fixtures/expected/`.
+  - The expected JSON has no `source_quote`, and CLAUDE.md fixes its format, so mock mode builds the quote itself. It picks the note sentence that shares the most words with the label, after expanding shorthand like RTC and BID.
+  - I checked all 50 mock quotes by eye. Each points at the right sentence and is an exact substring.
+- Mock summary is a deterministic stand-in built from the items. Real summaries come from Claude.
+- `pytest` 21 passed, `ruff` clean.

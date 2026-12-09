@@ -3,8 +3,8 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.config import settings
 from app import models  # noqa: F401  registers tables
+from app.config import settings
 from app.db import Base, engine
 
 Base.metadata.create_all(engine)

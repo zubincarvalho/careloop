@@ -11,7 +11,7 @@ Milestones: **Alpha**, then **Beta**, then **Final**, built in that order.
 | CL-01 | Repo scaffold | Create the layout in CLAUDE.md, Makefile, .env.example, README, empty DEVLOG.md. Backend and frontend both start with `make dev`. | Done | High |
 | CL-02 | Data model and seed | SQLAlchemy models for Patient, Note, CarePlan, Item, Reminder, MessageLog on SQLite. `make seed` loads 3 demo patients. | Done | High |
 | CL-03 | Synthetic fixtures | Write 12 synthetic visit notes with expected item JSON, covering ENT, primary care, cardiology and the edge cases listed in CLAUDE.md. | Done | High |
-| CL-04 | LLM wrapper with mock mode | `services/llm.py` with real Anthropic calls and a mock mode that returns fixture outputs. | To Do | High |
+| CL-04 | LLM wrapper with mock mode | `services/llm.py` with real Anthropic calls and a mock mode that returns fixture outputs. | Done | High |
 | CL-05 | Extraction endpoint | `POST /notes` and `POST /notes/{id}/extract` returning validated items with source quotes. Drop items whose quote is not in the note. | To Do | High |
 | CL-06 | Staff review page | Next.js page listing draft items with their source quotes, inline edit, delete, and add item. | To Do | High |
 | CL-07 | Summary and approval | `POST /plans/{id}/summary` from approved items with reading grade; `POST /plans/{id}/approve` locks the plan, creates a patient token and reminders. | To Do | High |
