@@ -1,0 +1,102 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.8in]{geometry}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+\usepackage[hidelinks]{hyperref}
+
+\setlist{nosep,leftmargin=1.3em}
+\titlespacing*{\section}{0pt}{8pt}{3pt}
+\titlespacing*{\subsection}{0pt}{5pt}{2pt}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries CareLoop: Turning Visit Instructions into Tracked Patient Follow-Through}\\[4pt]
+CS146S Autumn 2026 Final Project Proposal\\[2pt]
+Zubin [Last Name] \quad [Teammate Names]
+\end{center}
+
+\section*{Problem Statement}
+After a doctor's visit, most of the work of getting better happens at home. Patients are told to start a medication, book an imaging study, get labs drawn, see a specialist, or come back in six weeks. These instructions are given verbally or buried in a printed after-visit summary, and patients forget or misunderstand a large share of what they hear in a visit \cite{kessels}. Clinics rarely know a step was missed until the patient shows up without results or does not show up at all.
+
+On the clinic side, closing these loops is manual. Medical assistants and front desk staff make reminder calls, chase referrals, and answer the same questions over the phone. From my time as a medical assistant at an ENT practice, a lot of the day went to calls like ``did you get your CT scheduled'' and ``which nasal spray was I supposed to use twice a day.'' Missed follow-ups lead to delayed diagnoses, repeat visits, and wasted appointment slots.
+
+This affects patients managing new or ongoing conditions, family caregivers helping them, and small outpatient practices without dedicated care coordinators. The scope is realistic for a quarter: we are not building an EHR, we are building the thin layer between the visit and the patient's next steps.
+
+\section*{Target Users}
+\begin{itemize}
+  \item \textbf{Clinic staff and physicians} at small outpatient practices. They want a fast way to turn a visit note into a clear plan, and a single view of which patients are falling behind. They have little time and will not adopt anything that adds clicks to the visit.
+  \item \textbf{Patients and caregivers.} They want to know exactly what to do, when, and why, in plain language on their phone. Many are older or less comfortable with apps, so SMS and a simple web link matter more than a native app.
+\end{itemize}
+
+\section*{Initial Business and Use Case Context}
+The setting is a specialty or primary care clinic, like an ENT or family medicine office, at the end of each visit. Staff paste or upload the physician's plan, review an AI-generated checklist, and approve it. The patient then gets a plain-language summary and timed reminders, and can mark steps done or ask a question.
+
+Value for the clinic comes from fewer no-shows and incomplete workups, fewer inbound ``what was I supposed to do'' calls, and less staff time spent on manual reminder calls. Value for patients is clarity and fewer dropped steps. A product like this could be sold per provider per month to independent practices that cannot afford enterprise care management software. For this class we will use synthetic patient data only and design with HIPAA constraints in mind without handling real PHI.
+
+\section*{Planned Features}
+\subsection*{MVP}
+\begin{enumerate}
+  \item \textbf{Visit plan extraction.} Staff paste a visit note or after-visit summary. An LLM extracts structured items: medications with dose and timing, tests to schedule, referrals, follow-up visits, and warning signs that need a call.
+  \item \textbf{Staff review step.} Every extracted item is shown for edit and approval before anything reaches the patient. Nothing is sent without a human sign-off.
+  \item \textbf{Plain-language patient summary.} A short, readable explanation of the plan at roughly a 6th grade reading level, viewable through a secure link.
+  \item \textbf{Reminder scheduling.} Timed SMS or email reminders for each item, such as ``Time to book your sinus CT'' or a daily medication nudge.
+  \item \textbf{Patient check-ins.} Patients reply DONE or tap a button to mark steps complete.
+  \item \textbf{Clinic dashboard.} A list of active patients with each item's status, with overdue items flagged so staff know who to call.
+\end{enumerate}
+
+\subsection*{Stretch}
+\begin{itemize}
+  \item Patient Q\&A grounded only in their approved care plan, with anything clinical escalated to staff instead of answered.
+  \item Multilingual summaries and reminders, starting with Spanish.
+  \item Caregiver access so a family member gets the same reminders.
+  \item FHIR import of visit data from a sandbox EHR instead of copy and paste.
+  \item Simple analytics for the clinic, such as completion rate by item type.
+\end{itemize}
+
+\begin{figure}[h]\vspace{-4pt}
+\centering
+\begin{tikzpicture}[
+  font=\small,
+  box/.style={draw, rounded corners=3pt, align=center, minimum height=1.05cm, text width=2.75cm, fill=#1},
+  box/.default=white,
+  arr/.style={-{Stealth[length=2.2mm]}, thick},
+  lab/.style={font=\scriptsize\itshape, align=center}
+]
+\node[box=blue!8] (note) {Visit note\\from physician};
+\node[box=orange!12, right=0.75cm of note] (llm) {LLM extraction\\\scriptsize meds, tests, referrals};
+\node[box=green!10, right=0.75cm of llm] (review) {Staff review\\and approval};
+\node[box=gray!10, right=0.75cm of review] (db) {Care plan\\database};
+\node[box=orange!12, below=1.0cm of db] (sched) {Reminder\\scheduler};
+\node[box=blue!8, below=1.0cm of llm, xshift=1.75cm] (patient) {Patient phone\\\scriptsize summary, SMS, check-ins};
+\node[box=green!10, below=1.0cm of note] (dash) {Clinic dashboard\\\scriptsize overdue flags, call list};
+\draw[arr] (note) -- (llm);
+\draw[arr] (llm) -- (review);
+\draw[arr] (review) -- (db);
+\draw[arr] (db) -- (sched);
+\draw[arr] (sched) -- node[below, lab] {reminders} (patient);
+\draw[arr] (patient) -- node[below, lab] {completion\\status} (dash);
+\end{tikzpicture}
+\caption{CareLoop data flow. A human approves every AI-extracted item before it reaches the patient.}
+\end{figure}
+
+\section*{AI Tool Usage Plan}
+\textbf{Planned stack:} Next.js frontend, FastAPI backend, Postgres, Twilio for SMS, and an LLM API for extraction and summaries.
+\begin{itemize}
+  \item \textbf{Code generation and refactoring.} We will use Claude Code and Cursor to scaffold the API, database models, and dashboard pages from short written specs. We will have the agent refactor once features stabilize, and keep a shared rules file in the repo so generated code follows the same conventions.
+  \item \textbf{Automated testing.} We will use AI to generate pytest and Playwright tests, plus a set of synthetic visit notes with hand-labeled expected outputs. This doubles as an eval set to measure extraction accuracy every time we change a prompt.
+  \item \textbf{Code review and QA.} Every pull request gets an AI review pass for bugs, security issues, and handling of patient data before a teammate reviews it. We will also prompt the model to look specifically for places where unapproved content could reach a patient.
+  \item \textbf{UI/UX prototyping.} We will generate early dashboard and patient screens with AI design tools, then check the patient view for readability on a small phone screen.
+  \item \textbf{CI/CD and deployment.} We will use AI to write GitHub Actions workflows that run tests, linting, and the extraction eval on each push, and to set up deployment to Vercel and a managed backend host.
+\end{itemize}
+
+\vspace{-4pt}\renewcommand{\refname}{\normalsize References}
+\begin{thebibliography}{1}\small
+\bibitem{kessels} R.~P.~C. Kessels. Patients' memory for medical information. \emph{Journal of the Royal Society of Medicine}, 96(5):219--222, 2003.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,133 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.75in]{geometry}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+\usepackage[hidelinks]{hyperref}
+
+\setlist{nosep,leftmargin=1.3em}
+\titlespacing*{\section}{0pt}{7pt}{3pt}
+\titlespacing*{\subsection}{0pt}{4pt}{2pt}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+\newcommand{\ep}[1]{\texttt{\small #1}}
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries CareLoop Technical Specification}\\[3pt]
+CS146S Autumn 2026 Final Project\\[2pt]
+Zubin Carvalho \quad [Teammate Names]
+\end{center}
+
+\section*{Business Context Summary}
+After a visit, patients forget or misread instructions and clinics have no easy way to see who missed a step until it causes a problem. CareLoop turns a physician's visit note into a staff-approved checklist, sends the patient a plain-language summary and timed SMS reminders, and gives the clinic a dashboard of overdue items. Users are staff and physicians at small outpatient practices, and their patients and caregivers.
+
+\textbf{Success metrics}, measured on synthetic fixtures or in a usability test:
+\begin{itemize}
+  \item \textbf{Extraction recall} of at least 95\% and \textbf{precision} of at least 90\% on labeled care plan items across the fixture set.
+  \item \textbf{Zero unapproved messages}: no patient-facing text is sent without a staff approval record, enforced by a test.
+  \item \textbf{Readability}: patient summaries at or below a 6th grade Flesch-Kincaid level.
+  \item \textbf{Staff review time} under 2 minutes per note in a timed walkthrough with classmates acting as staff.
+  \item \textbf{Loop closure}: in a simulated two-week run, the dashboard flags 100\% of items left incomplete past their due date.
+\end{itemize}
+
+\section*{Architecture}
+\begin{figure}[h!]
+\centering
+\vspace{-4pt}
+\begin{tikzpicture}[
+  font=\small,
+  box/.style={draw, rounded corners=3pt, align=center, minimum height=0.95cm, text width=2.55cm, fill=#1},
+  box/.default=white,
+  llm/.style={box=orange!18, very thick, draw=orange!70!black},
+  ext/.style={box=gray!12, dashed},
+  arr/.style={-{Stealth[length=2mm]}, thick},
+  lab/.style={font=\scriptsize\itshape, fill=white, inner sep=1pt}
+]
+\node[box=blue!8] (staff) at (0,0) {Staff dashboard\\\scriptsize Next.js};
+\node[box=blue!8] (pweb) at (0,-1.6) {Patient web view\\\scriptsize signed link};
+\node[box=blue!8] (psms) at (0,-3.2) {Patient phone\\\scriptsize SMS};
+\node[box=green!10] (api) at (4,0) {FastAPI\\care plan API};
+\node[box=green!10] (db) at (4,-1.6) {Postgres\\\scriptsize notes, plans, items};
+\node[box=green!10] (worker) at (4,-3.2) {Reminder worker\\\scriptsize runs every minute};
+\node[llm] (extract) at (8,0) {Extraction service\\\scriptsize note to items};
+\node[llm] (summary) at (8,-1.6) {Summary service\\\scriptsize items to plain text};
+\node[box=green!10] (hook) at (8,-3.2) {SMS webhook\\\scriptsize parses replies};
+\node[ext] (claude) at (12,-0.8) {Claude API};
+\node[ext] (twilio) at (12,-3.2) {Twilio};
+\begin{scope}[on background layer]
+\node[draw=green!50!black, rounded corners, inner sep=5pt, fit=(api)(worker)(hook)(extract), label={[font=\scriptsize\bfseries, anchor=south east]north east:Backend}] {};
+\end{scope}
+\draw[arr, <->] (staff) -- node[lab, above] {REST} (api);
+\draw[arr, <->] (pweb) -- node[lab, below, sloped] {token} (api.south west);
+\draw[arr, <->] (api) -- (db);
+\draw[arr, <->] (api) -- (extract);
+\draw[arr, <->] (api.south east) -- (summary.north west);
+\draw[arr, <->] (extract) -- (claude);
+\draw[arr, <->] (summary) -- (claude);
+\draw[arr] (db) -- (worker);
+\draw[arr] (hook) -- node[lab, above, sloped] {status} (db);
+\draw[arr] (twilio) -- node[lab, above] {reply} (hook);
+\draw[arr] (worker.south) -- ++(0,-0.5) -| node[lab, pos=0.7] {reminder} (twilio.south);
+\draw[arr, <->] (psms.south) -- ++(0,-1.05) -| node[lab, pos=0.15] {SMS} ([xshift=6mm]twilio.south);
+\end{tikzpicture}
+\caption{System components. Orange boxes call the LLM; dashed boxes are external services.}
+\vspace{-6pt}
+\end{figure}
+
+\textbf{Data flow.}
+\begin{enumerate}
+  \item Staff paste a synthetic visit note; the API sends it to the extraction service, which calls Claude and returns draft items.
+  \item Staff edit and approve the items. The summary service drafts a patient summary from approved items only, which staff also approve.
+  \item The plan and reminder schedule are saved to Postgres, and the reminder worker sends due reminders through Twilio.
+  \item Patient replies reach the SMS webhook or web view and update item status; the dashboard flags anything overdue.
+\end{enumerate}
+
+\textbf{LLM touchpoints.} Only the extraction and summary services call the LLM, and both outputs pass through staff approval. Reminder texts are fixed templates filled from approved fields, so no unreviewed model text reaches a patient. Extraction uses tool calling with a JSON schema validated by Pydantic, retries once on invalid output, and must quote the source sentence for each item so staff can check it against the note.
+
+\section*{API Design}
+{\small
+\begin{tabularx}{\linewidth}{@{}l X X@{}}
+\toprule
+\textbf{Endpoint} & \textbf{Purpose} & \textbf{Input $\rightarrow$ Output} \\
+\midrule
+\ep{POST /notes} & Store a visit note & patient\_id, note\_text $\rightarrow$ note\_id \\
+\ep{POST /notes/\{id\}/extract} & LLM extraction into draft items & none $\rightarrow$ list of items with type, text, due date, frequency, source quote \\
+\ep{PATCH /items/\{id\}} & Staff edit of a draft item & changed fields $\rightarrow$ updated item \\
+\ep{POST /plans/\{id\}/summary} & LLM summary from approved items & none $\rightarrow$ draft summary, reading grade \\
+\ep{POST /plans/\{id\}/approve} & Lock plan, schedule reminders & approver\_id $\rightarrow$ plan status, reminder list \\
+\ep{GET /p/\{token\}} & Patient view of plan & signed token $\rightarrow$ summary and checklist \\
+\ep{POST /p/\{token\}/items/\{id\}/done} & Patient marks a step done & none $\rightarrow$ updated status \\
+\ep{POST /webhooks/twilio} & Inbound SMS reply & Twilio form data $\rightarrow$ TwiML reply; DONE marks item complete, other text is flagged for staff \\
+\ep{GET /dashboard} & Clinic overview & filters $\rightarrow$ patients with item counts and overdue flags \\
+\bottomrule
+\end{tabularx}
+}
+
+Staff endpoints require a session from Clerk. Patient endpoints use short-lived signed tokens and expose only that patient's approved plan. Twilio requests are verified with its signature header.
+
+\section*{Technical Stack}
+\begin{itemize}
+  \item \textbf{Frontend:} TypeScript, Next.js, Tailwind CSS, shadcn/ui, deployed on Vercel.
+  \item \textbf{Backend:} Python 3.12, FastAPI, Pydantic, SQLAlchemy with Alembic migrations, deployed on Render.
+  \item \textbf{Data:} Postgres on Neon, with separate dev, CI and demo databases.
+  \item \textbf{LLM:} Anthropic Claude API through the Python SDK; model name set in config so we can swap it.
+  \item \textbf{Messaging and auth:} Twilio for SMS, Clerk for staff login.
+  \item \textbf{Testing and CI:} pytest, Playwright, Ruff, ESLint, GitHub Actions.
+\end{itemize}
+
+\section*{Agent Readiness}
+\begin{itemize}
+  \item \textbf{Synthetic data only.} The repo, agents and CI only ever see synthetic notes. There is no code path that imports real notes, no real patient data in any environment, and agents get dev and CI credentials only. A pre-commit hook and CI step scan for phone numbers, emails and dates of birth outside an allowlist of fake values, and the build fails on a match.
+  \item \textbf{Fixtures as the eval set.} About 40 synthetic visit notes live in \ep{fixtures/notes/} with hand-labeled expected items in \ep{fixtures/expected/}. They cover ENT, primary care and edge cases like conflicting instructions and no follow-up at all. Agents are told not to edit expected labels; label changes need human review in the PR.
+  \item \textbf{Extraction eval as a required CI check.} \ep{make eval} runs extraction on every fixture and reports recall and precision per item type. It is a required status check on \ep{main} and fails below the thresholds above, so a prompt or schema change that lowers accuracy cannot merge. Results are posted as a PR comment.
+  \item \textbf{Repo instructions.} A \ep{CLAUDE.md} at the root gives the architecture, commands, coding conventions and the rules above. Each service has its own short README with its interface and tests.
+  \item \textbf{Fast feedback loop.} \ep{make dev} starts everything with Docker Compose and seeds the database from fixtures. \ep{make test} runs unit tests with the LLM and Twilio mocked, so agents can iterate offline and without cost. Typed Pydantic and TypeScript models are shared through a generated OpenAPI client.
+  \item \textbf{Review.} Every PR gets an AI review and a human review; branch protection requires tests, lint, the PHI scan and the eval.
+\end{itemize}
+
+\end{document}

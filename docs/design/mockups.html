@@ -1,0 +1,187 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  :root{--ink:#1f2937;--mute:#6b7280;--line:#e5e7eb;--bg:#f8fafc;--brand:#0f766e;--brand2:#ccfbf1;--warn:#b45309;--warnbg:#fef3c7;--bad:#b91c1c;--badbg:#fee2e2;--ok:#047857;--okbg:#d1fae5}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Inter,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--ink);background:#fff}
+  .screen{width:1200px;height:700px;display:flex;background:var(--bg);overflow:hidden;margin-bottom:40px}
+  .side{width:190px;background:#0b3b38;color:#cde7e4;padding:22px 16px;font-size:14px}
+  .logo{color:#fff;font-weight:700;font-size:20px;margin-bottom:28px}
+  .logo span{color:#5eead4}
+  .nav div{padding:9px 10px;border-radius:7px;margin-bottom:4px}
+  .nav .on{background:#145e58;color:#fff}
+  .main{flex:1;padding:26px 32px}
+  h1{font-size:23px;margin-bottom:4px}
+  .sub{color:var(--mute);font-size:14px;margin-bottom:18px}
+  .row{display:flex;gap:16px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px}
+  .stat{flex:1}
+  .stat b{font-size:28px;display:block}
+  .stat span{font-size:13px;color:var(--mute)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{text-align:left;color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em;padding:10px 12px;border-bottom:1px solid var(--line)}
+  td{padding:12px;border-bottom:1px solid var(--line)}
+  .chip{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600}
+  .c-ok{background:var(--okbg);color:var(--ok)} .c-warn{background:var(--warnbg);color:var(--warn)} .c-bad{background:var(--badbg);color:var(--bad)}
+  .c-med{background:#e0e7ff;color:#3730a3} .c-test{background:#fce7f3;color:#9d174d} .c-fu{background:#dcfce7;color:#166534} .c-ws{background:#fee2e2;color:#991b1b} .c-ref{background:#ede9fe;color:#5b21b6}
+  .btn{display:inline-block;padding:9px 16px;border-radius:8px;font-size:14px;font-weight:600;border:1px solid var(--line);background:#fff}
+  .btn.p{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .top{display:flex;justify-content:space-between;align-items:flex-start}
+  .clock{font-size:13px;color:var(--mute);text-align:right}
+  .bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;width:120px;display:inline-block;vertical-align:middle}
+  .bar i{display:block;height:100%;background:var(--brand)}
+  mark{background:#fef08a;padding:0 2px;border-radius:3px}
+  .note{font-family:"SF Mono",Menlo,monospace;font-size:13.5px;line-height:1.75;white-space:pre-wrap}
+  .item{border:1px solid var(--line);border-radius:9px;padding:11px 12px;margin-bottom:9px;background:#fff}
+  .item .d{font-size:14.5px;font-weight:600;margin:5px 0 3px}
+  .item .q{font-size:12.5px;color:var(--mute);font-style:italic}
+  .item .m{font-size:12.5px;color:var(--mute);float:right}
+  .edit{outline:2px solid #5eead4}
+  .banner{background:var(--okbg);color:var(--ok);padding:10px 14px;border-radius:8px;font-size:14px;font-weight:600;margin-bottom:14px}
+  .sum{font-size:16px;line-height:1.6}
+  /* phone */
+  .phone{width:390px;height:560px;background:#fff;border:1px solid var(--line);overflow:hidden;margin-bottom:40px;display:flex;flex-direction:column}
+  .pbar{height:30px;font-size:12px;display:flex;justify-content:space-between;padding:8px 18px 0;font-weight:600}
+  .phead{padding:14px 18px;border-bottom:1px solid var(--line)}
+  .pbody{padding:16px 18px;flex:1;overflow:hidden}
+  .task{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;font-size:14.5px}
+  .box{width:22px;height:22px;border-radius:6px;border:2px solid #cbd5e1;flex:none}
+  .box.done{background:var(--brand);border-color:var(--brand);color:#fff;font-size:15px;text-align:center;line-height:18px}
+  .task small{display:block;color:var(--mute);font-size:12px}
+  .warnbox{background:var(--badbg);color:#7f1d1d;border-radius:10px;padding:12px;font-size:13.5px;line-height:1.45}
+  .bub{max-width:78%;padding:10px 13px;border-radius:17px;font-size:14.5px;line-height:1.4;margin-bottom:9px}
+  .in{background:#e5e7eb;border-bottom-left-radius:5px}
+  .out{background:#0b84ff;color:#fff;margin-left:auto;border-bottom-right-radius:5px}
+  .ts{text-align:center;font-size:11.5px;color:var(--mute);margin:8px 0}
+  .flag{background:var(--warnbg);color:var(--warn);font-size:12px;font-weight:600;padding:2px 8px;border-radius:6px}
+  tr.hot{background:#fff7f7}
+</style></head><body>
+
+<!-- 1 dashboard -->
+<div class="screen" id="dashboard">
+  <div class="side"><div class="logo">Care<span>Loop</span></div>
+    <div class="nav"><div class="on">Dashboard</div><div>New note</div><div>Care plans</div><div>Messages</div><div>Settings</div></div></div>
+  <div class="main">
+    <div class="top"><div><h1>Clinic dashboard</h1><div class="sub">Sample ENT clinic · synthetic data</div></div>
+      <div class="clock">Dev clock: Mon Nov 9, 9:00 AM<br><span class="btn" style="margin-top:6px">Advance 2 days ▸</span></div></div>
+    <div class="row" style="margin-bottom:18px">
+      <div class="card stat"><b>3</b><span>Active care plans</span></div>
+      <div class="card stat"><b>11</b><span>Open items</span></div>
+      <div class="card stat"><b style="color:var(--ok)">4</b><span>Completed this week</span></div>
+      <div class="card stat"><b style="color:var(--warn)">1</b><span>Replies needing staff</span></div>
+    </div>
+    <div class="card" style="padding:4px 4px">
+    <table><tr><th>Patient</th><th>Plan</th><th>Progress</th><th>Next due</th><th>Flags</th></tr>
+      <tr><td><b>Maria Lopez</b><br><span style="color:var(--mute);font-size:12px">+1 555-010-0142</span></td><td>Chronic sinusitis</td><td><span class="bar"><i style="width:40%"></i></span> 2 of 5</td><td>CT sinus · Nov 19</td><td><span class="chip c-ok">On track</span></td></tr>
+      <tr><td><b>James Chen</b><br><span style="color:var(--mute);font-size:12px">+1 555-010-0187</span></td><td>Hearing loss workup</td><td><span class="bar"><i style="width:25%"></i></span> 1 of 4</td><td>Audiogram · Nov 12</td><td><span class="chip c-warn">Needs reply</span></td></tr>
+      <tr><td><b>Priya Shah</b><br><span style="color:var(--mute);font-size:12px">+1 555-010-0119</span></td><td>Post-op tonsillectomy</td><td><span class="bar"><i style="width:60%"></i></span> 3 of 5</td><td>Follow-up · Nov 23</td><td><span class="chip c-ok">On track</span></td></tr>
+    </table></div>
+  </div>
+</div>
+
+<!-- 2 review -->
+<div class="screen" id="review">
+  <div class="side"><div class="logo">Care<span>Loop</span></div>
+    <div class="nav"><div>Dashboard</div><div class="on">New note</div><div>Care plans</div><div>Messages</div><div>Settings</div></div></div>
+  <div class="main">
+    <div class="top"><div><h1>Review extracted items</h1><div class="sub">Maria Lopez · Draft plan · 5 items found</div></div>
+      <div><span class="btn">+ Add item</span> <span class="btn p">Generate summary</span></div></div>
+    <div class="row">
+      <div class="card" style="width:46%"><div style="font-weight:600;font-size:13px;color:var(--mute);margin-bottom:8px">VISIT NOTE</div>
+<div class="note">Pt seen for chronic rhinosinusitis, sx x 4 months.
+<mark>Start fluticasone 50 mcg 2 sprays each nostril BID.</mark>
+<mark>Saline rinse daily.</mark> <mark>Order CT sinus without contrast, to be completed within 2 weeks.</mark>
+<mark>RTC 6 weeks to review CT.</mark> Return sooner or go to ED for <mark>fever over 102, vision changes, or severe headache.</mark></div></div>
+      <div style="flex:1">
+        <div class="item"><span class="chip c-med">Medication</span><span class="m">Twice daily · start today</span><div class="d">Fluticasone nasal spray, 2 sprays each nostril</div><div class="q">“Start fluticasone 50 mcg 2 sprays each nostril BID.”</div></div>
+        <div class="item"><span class="chip c-med">Medication</span><span class="m">Daily</span><div class="d">Saline nasal rinse</div><div class="q">“Saline rinse daily.”</div></div>
+        <div class="item edit"><span class="chip c-test">Test</span><span class="m">Due Nov 19 · edited</span><div class="d">Schedule CT scan of sinuses, no contrast</div><div class="q">“Order CT sinus without contrast, to be completed within 2 weeks.”</div></div>
+        <div class="item"><span class="chip c-fu">Follow-up</span><span class="m">Due Dec 17</span><div class="d">Return visit to review CT results</div><div class="q">“RTC 6 weeks to review CT.”</div></div>
+        <div class="item"><span class="chip c-ws">Warning sign</span><span class="m">No reminder</span><div class="d">Fever over 102, vision changes, or severe headache</div><div class="q">“...go to ED for fever over 102, vision changes, or severe headache.”</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 3 summary -->
+<div class="screen" id="summary">
+  <div class="side"><div class="logo">Care<span>Loop</span></div>
+    <div class="nav"><div>Dashboard</div><div>New note</div><div class="on">Care plans</div><div>Messages</div><div>Settings</div></div></div>
+  <div class="main">
+    <div class="top"><div><h1>Care plan · Maria Lopez</h1><div class="sub">Chronic sinusitis · 5 items</div></div>
+      <div><span class="btn">Copy patient link</span></div></div>
+    <div class="banner">✓ Approved by staff-demo on Nov 5 at 3:42 PM · 9 reminders scheduled</div>
+    <div class="row">
+      <div class="card" style="flex:1.35">
+        <div style="display:flex;justify-content:space-between;margin-bottom:10px"><b>Patient summary</b><span class="chip c-ok">Reading grade 5.8</span></div>
+        <div class="sum">You have a long-lasting sinus infection. Here is your plan:<br><br>
+        • Use your nose spray 2 times a day, 2 sprays in each side.<br>
+        • Rinse your nose with salt water once a day.<br>
+        • Get a CT scan of your sinuses in the next 2 weeks.<br>
+        • Come back in 6 weeks so we can look at your scan.<br><br>
+        <b>Go to the ER</b> if you have a fever over 102, trouble seeing, or a very bad headache.</div>
+      </div>
+      <div class="card" style="flex:1">
+        <b>Reminder schedule</b>
+        <table style="margin-top:8px;font-size:13px">
+          <tr><td>Nose spray, rinse</td><td>Daily 9:00 AM · 7 days</td></tr>
+          <tr><td>Book CT scan</td><td>Nov 7, Nov 17</td></tr>
+          <tr><td>Follow-up visit</td><td>Dec 10</td></tr>
+          <tr><td>Warning signs</td><td style="color:var(--mute)">Summary only</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 4 patient -->
+<div class="phone" id="patient">
+  <div class="pbar"><span>9:41</span><span>●●● 5G</span></div>
+  <div class="phead"><div style="font-weight:700;font-size:19px">Your care plan</div><div style="color:var(--mute);font-size:13px">From Sample ENT Clinic · Nov 5</div></div>
+  <div class="pbody">
+    <div style="font-size:14.5px;line-height:1.5;margin-bottom:14px">You have a long-lasting sinus infection. Check off each step when you finish it.</div>
+    <div class="task"><div class="box done">✓</div><div>Nose spray, 2 times a day<small>Done today</small></div></div>
+    <div class="task"><div class="box done">✓</div><div>Salt water rinse, once a day<small>Done today</small></div></div>
+    <div class="task"><div class="box"></div><div>Book your CT scan<small>By Nov 19</small></div></div>
+    <div class="task"><div class="box"></div><div>Come back to review your scan<small>Around Dec 17</small></div></div>
+    <div class="warnbox"><b>Go to the ER if you have:</b><br>fever over 102, trouble seeing, or a very bad headache.</div>
+  </div>
+</div>
+
+<!-- 5 phone -->
+<div class="phone" id="phone">
+  <div class="pbar"><span>9:41</span><span>●●● 5G</span></div>
+  <div class="phead" style="text-align:center"><div style="font-weight:700">Sample ENT Clinic</div><div style="color:var(--mute);font-size:12px">+1 555-010-0100 · simulated</div></div>
+  <div class="pbody">
+    <div class="ts">Sat, Nov 7 · 9:00 AM</div>
+    <div class="bub in">Reminder from your care team: nose spray, 2 sprays each side. Reply DONE when finished for today.</div>
+    <div class="bub out">DONE</div>
+    <div class="ts">Sat, Nov 7 · 9:00 AM</div>
+    <div class="bub in">Time to schedule your CT scan of the sinuses. Reply DONE once it is booked. View your plan: careloop.app/p/7Fq2</div>
+    <div class="bub out">DONE</div>
+    <div class="bub in">Thanks, we marked your CT scan as booked.</div>
+  </div>
+</div>
+
+<!-- 6 overdue -->
+<div class="screen" id="overdue">
+  <div class="side"><div class="logo">Care<span>Loop</span></div>
+    <div class="nav"><div class="on">Dashboard</div><div>New note</div><div>Care plans</div><div>Messages</div><div>Settings</div></div></div>
+  <div class="main">
+    <div class="top"><div><h1>Clinic dashboard</h1><div class="sub">Sample ENT clinic · synthetic data</div></div>
+      <div class="clock">Dev clock: Fri Nov 20, 9:00 AM<br><span class="btn" style="margin-top:6px">Advance 2 days ▸</span></div></div>
+    <div class="row" style="margin-bottom:18px">
+      <div class="card stat"><b>3</b><span>Active care plans</span></div>
+      <div class="card stat"><b>8</b><span>Open items</span></div>
+      <div class="card stat"><b style="color:var(--bad)">2</b><span>Overdue items</span></div>
+      <div class="card stat"><b style="color:var(--warn)">0</b><span>Replies needing staff</span></div>
+    </div>
+    <div class="card" style="padding:4px 4px">
+    <table><tr><th>Patient</th><th>Plan</th><th>Progress</th><th>Overdue</th><th>Flags</th></tr>
+      <tr><td><b>Maria Lopez</b></td><td>Chronic sinusitis</td><td><span class="bar"><i style="width:60%"></i></span> 3 of 5</td><td style="color:var(--mute)">None</td><td><span class="chip c-ok">On track</span></td></tr>
+      <tr class="hot"><td><b>James Chen</b></td><td>Hearing loss workup</td><td><span class="bar"><i style="width:25%"></i></span> 1 of 4</td><td>Audiogram · due Nov 12<br>Referral to audiology · due Nov 16</td><td><span class="chip c-bad">2 overdue · call</span></td></tr>
+      <tr><td><b>Priya Shah</b></td><td>Post-op tonsillectomy</td><td><span class="bar"><i style="width:80%"></i></span> 4 of 5</td><td style="color:var(--mute)">None</td><td><span class="chip c-ok">On track</span></td></tr>
+    </table></div>
+  </div>
+</div>
+</body></html>
