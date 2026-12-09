@@ -14,7 +14,7 @@ Milestones: **Alpha**, then **Beta**, then **Final**, built in that order.
 | CL-04 | LLM wrapper with mock mode | `services/llm.py` with real Anthropic calls and a mock mode that returns fixture outputs. | Done | High |
 | CL-05 | Extraction endpoint | `POST /notes` and `POST /notes/{id}/extract` returning validated items with source quotes. Drop items whose quote is not in the note. | Done | High |
 | CL-06 | Staff review page | Next.js page listing draft items with their source quotes, inline edit, delete, and add item. | Done | High |
-| CL-07 | Summary and approval | `POST /plans/{id}/summary` from approved items with reading grade; `POST /plans/{id}/approve` locks the plan, creates a patient token and reminders. | To Do | High |
+| CL-07 | Summary and approval | `POST /plans/{id}/summary` from approved items with reading grade; `POST /plans/{id}/approve` locks the plan, creates a patient token and reminders. | Done | High |
 | CL-08 | Approval guard test | Test that no SMS is sent and no patient view loads for a plan in draft status. | To Do | High |
 | CL-09 | Patient view | `/p/[token]` mobile page showing summary, checklist and warning signs, with mark done buttons. | To Do | High |
 | CL-10 | Fake SMS and phone simulator | FakeSmsSender writing to MessageLog, `/dev/phone` page showing the thread, reply box posting to the SMS webhook. | To Do | High |

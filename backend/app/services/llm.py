@@ -47,6 +47,7 @@ def summarize(items: list[SummaryItem], feedback: str | None = None) -> str:
 
 # ---------- real mode ----------
 
+
 def _client():
     import anthropic
 
@@ -136,6 +137,7 @@ def _real_summary(items: list[SummaryItem], feedback: str | None) -> str:
 
 
 # ---------- mock mode ----------
+
 
 def _normalize(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()

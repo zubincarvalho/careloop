@@ -86,4 +86,10 @@ export const api = {
     call<Item>(`/items/${id}`, { method: "PATCH", body: JSON.stringify(fields) }),
   deleteItem: (id: number) => call<void>(`/items/${id}`, { method: "DELETE" }),
   addItem: (planId: number, fields: ItemFields) => post<Item>(`/plans/${planId}/items`, fields),
+  summary: (planId: number) =>
+    post<{ summary_text: string; summary_grade: number }>(`/plans/${planId}/summary`),
+  approve: (planId: number, approver_id = "staff-demo") =>
+    post<{ status: string; patient_token: string; reminders: Reminder[] }>(`/plans/${planId}/approve`, {
+      approver_id,
+    }),
 };

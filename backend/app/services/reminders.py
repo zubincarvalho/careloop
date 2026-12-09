@@ -1,0 +1,63 @@
+"""Reminder schedule from fixed templates. Reminder text is never LLM-generated."""
+
+from datetime import date, datetime, time, timedelta
+
+from app.models import CarePlan, Item, Reminder
+
+SEND_TIME = time(9, 0)
+MEDICATION_DAYS = 7
+
+MEDICATION = "Reminder from your care team: {description}. Reply DONE when finished for today."
+SCHEDULE = "Time to schedule your {description}. Reply DONE once it is booked."
+FOLLOW_UP = (
+    "Reminder from your care team: {description}, around {due}. Reply DONE once it is booked."
+)
+
+
+def _at_nine(day: date) -> datetime:
+    return datetime.combine(day, SEND_TIME)
+
+
+def _lower_first(text: str) -> str:
+    """'Schedule CT' -> 'schedule CT', but leave acronyms like 'CT sinus' alone."""
+    if len(text) > 1 and text[1].isupper():
+        return text
+    return text[:1].lower() + text[1:]
+
+
+def _item_reminders(item: Item, approved_at: datetime) -> list[Reminder]:
+    desc = _lower_first(item.description.strip().rstrip("."))
+    start = approved_at.date()
+    times: list[tuple[datetime, str]] = []
+    if item.type == "medication" and item.frequency:
+        first = start if _at_nine(start) > approved_at else start + timedelta(days=1)
+        body = MEDICATION.format(description=desc)
+        times = [(_at_nine(first + timedelta(days=d)), body) for d in range(MEDICATION_DAYS)]
+    elif item.type in ("test", "referral"):
+        body = SCHEDULE.format(description=desc)
+        times = [(_at_nine(start + timedelta(days=2)), body)]
+        if item.due_date:
+            times.append((_at_nine(item.due_date - timedelta(days=2)), body))
+    elif item.type == "follow_up" and item.due_date:
+        due = f"{item.due_date:%b} {item.due_date.day}"
+        body = FOLLOW_UP.format(description=desc, due=due)
+        times = [(_at_nine(item.due_date - timedelta(days=7)), body)]
+    # warning_sign: summary only, no reminder
+
+    seen: set[datetime] = set()
+    out = []
+    for send_at, body in sorted(times, key=lambda t: t[0]):
+        if send_at > approved_at and send_at not in seen:
+            seen.add(send_at)
+            out.append(Reminder(item_id=item.id, send_at=send_at, body=body))
+    return out
+
+
+def build_schedule(plan: CarePlan, approved_at: datetime) -> list[Reminder]:
+    """Reminders for an approved plan. Caller must have approved the plan first."""
+    if plan.status != "approved":
+        raise ValueError("reminders are only scheduled for approved plans")
+    reminders: list[Reminder] = []
+    for item in plan.items:
+        reminders.extend(_item_reminders(item, approved_at))
+    return reminders

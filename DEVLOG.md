@@ -74,3 +74,23 @@
 - Turned off the Next.js dev indicator so it does not appear in screenshots. Added a small `useLoad` hook because React's `set-state-in-effect` lint rule rejects the usual fetch-in-effect pattern.
 - Compared a 1200x700 screenshot of the review page against `docs/design/screenshots/review.png`. Layout, colors and content match. One difference: mock-mode quotes are whole sentences, so the warning sign highlight starts at "Return sooner" where the mockup starts at "fever".
 - `pytest` 31 passed. `tsc` and ESLint clean.
+
+## 2026-12-09 · CL-07 Summary and approval
+
+- `services/summary.py` builds the summary from the plan's staff-reviewed items. Only type, description, due date and frequency are sent: never the note, quotes or patient details. A test checks the fields the LLM receives.
+- `services/readability.py` computes the Flesch-Kincaid grade with `textstat`. In real mode, a summary above grade 6 is retried once with the score as feedback, and the lower-grade version is kept.
+- Approval flow, matching the spec's "staff approve items and summary":
+  - "Generate summary" shows a draft preview with the reading grade and planned reminder timing.
+  - "Approve and send" locks the plan. It records `approved_by` (default `staff-demo`, as the spec's `approver_id`) and `approved_at` from the dev clock, creates a random `patient_token`, and schedules reminders.
+  - Approval requires a summary, so the patient never gets a plan without one. Editing an item clears the summary.
+- Reminders come from the CLAUDE.md templates at 9:00 AM:
+  - medication: daily for 7 days, starting the next 9:00 AM after approval
+  - test and referral: approval + 2 days and due date - 2 days
+  - follow_up: due date - 7 days
+  - warning_sign: none
+- Two choices CLAUDE.md does not cover:
+  - Medications with no frequency, like "stop HCTZ", get no daily reminder, since "Reply DONE when finished for today" would be wrong for a stop.
+  - CLAUDE.md gives no follow-up template, so I used "Reminder from your care team: {description}, around {date}. Reply DONE once it is booked."
+- Measured for the sinusitis demo plan approved on Nov 5 at 9:00 AM: 17 reminders. That is 7 + 7 medication, CT on Nov 7 and Nov 17, and follow-up on Dec 10, which matches the dates in the summary mockup.
+- Mock-mode summary grades over the 12 fixtures, from `test_mock_summaries_and_grades_for_all_fixtures`: 1.5 to 6.3. 11 of 12 are at or below 6. 006 URI scored 6.3. These are mock stand-in summaries. Real-mode summary grades are pending until an API key is available.
+- `pytest` 37 passed.
