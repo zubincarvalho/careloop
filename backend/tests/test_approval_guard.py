@@ -63,7 +63,7 @@ def test_approved_plan_does_reach_patient(client, db):
     token = client.post(f"/plans/{plan['id']}/approve").json()["patient_token"]
     assert client.get(f"/p/{token}").status_code == 200
     assert len(send_due(db, FAR_FUTURE)) == 17
-    assert len(_outbound(db)) == 17
+    assert len(_outbound(db)) == 18  # 17 reminders plus the welcome text with the link
 
 
 def test_every_outbound_message_belongs_to_an_approved_plan(client, db):

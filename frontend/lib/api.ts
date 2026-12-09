@@ -73,6 +73,13 @@ export interface PatientPlan {
   warning_signs: string[];
 }
 
+export interface SmsMessage {
+  id: number;
+  direction: "in" | "out";
+  body: string;
+  created_at: string;
+}
+
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_URL}${path}`, {
     ...init,
@@ -107,6 +114,14 @@ export const api = {
   addItem: (planId: number, fields: ItemFields) => post<Item>(`/plans/${planId}/items`, fields),
   patientPlan: (token: string) => call<PatientPlan>(`/p/${token}`),
   markDone: (token: string, itemId: number) => post<PatientTask>(`/p/${token}/items/${itemId}/done`),
+  outbox: (patientId: number) => call<SmsMessage[]>(`/dev/outbox?patient_id=${patientId}`),
+  sendSms: async (from: string, body: string) => {
+    const res = await fetch(`${API_URL}/webhooks/sms`, {
+      method: "POST",
+      body: new URLSearchParams({ From: from, Body: body }),
+    });
+    if (!res.ok) throw new Error(`${res.status}: ${res.statusText}`);
+  },
   summary: (planId: number) =>
     post<{ summary_text: string; summary_grade: number }>(`/plans/${planId}/summary`),
   approve: (planId: number, approver_id = "staff-demo") =>

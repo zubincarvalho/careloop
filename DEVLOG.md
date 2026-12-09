@@ -125,3 +125,23 @@
   - The checklist uses the staff-approved item text, like "Schedule CT scan of sinuses, no contrast", not rewritten patient wording like "Book your CT scan". Rewriting it would need unreviewed LLM text.
   - There is no fake "9:41 · 5G" status bar, since this is a real mobile web page.
 - `pytest` 46 passed.
+
+## 2026-12-09 · CL-10 Fake SMS and phone simulator
+
+- `POST /webhooks/sms` takes Twilio-style form fields `From` and `Body` and returns TwiML.
+- Path difference: the spec's API table has `POST /webhooks/twilio`. CLAUDE.md has `POST /webhooks/sms`. Following CLAUDE.md as instructed.
+- Inbound handling:
+  - Every inbound text is logged. Any text other than `DONE` is flagged `needs_staff_reply`.
+  - On `DONE`, if the latest reminder sent was a medication reminder, that medication is marked done for today. Otherwise the oldest pending test, referral or follow-up is marked done, ordered by due date.
+  - The confirmation is templated, "Thanks, we marked {item} as done.", and goes through `send_plan_message`, so it also needs an approved plan.
+  - A patient with no approved plan gets no reply, and the text is flagged for staff.
+- Added a templated welcome text, sent at approval through the guard: "Sample ENT Clinic: your care plan is ready. View it here: {link}". CLAUDE.md does not list one, but without it the patient has no way to get the token link. The mockup puts the link inside the CT reminder instead.
+- `GET /dev/outbox?patient_id=` returns the thread.
+- `/dev/phone` is a 390px simulated phone laid out like the mockup:
+  - clinic header with "+1 555-010-0100 · simulated" and a patient picker
+  - clinic texts in gray on the left with time stamps, patient replies in blue on the right
+  - a reply box that posts to the webhook
+  - polls every 3 s
+- Signature verification is deferred to CL-22 with Twilio.
+- The guard control test now expects 18 outbound messages: 17 reminders plus the welcome text.
+- `pytest` 51 passed.

@@ -20,7 +20,8 @@ from app.schemas import (
 )
 from app.services.clock import get_now
 from app.services.llm import LLMError
-from app.services.reminders import build_schedule
+from app.services.reminders import WELCOME, build_schedule
+from app.services.sms import send_plan_message
 from app.services.summary import generate_summary
 
 router = APIRouter(tags=["plans"])
@@ -100,6 +101,8 @@ def approve(
     plan.patient_token = secrets.token_urlsafe(9)
     reminders = build_schedule(plan, now)
     db.add_all(reminders)
+    url = f"{settings.frontend_url}/p/{plan.patient_token}"
+    send_plan_message(db, plan, WELCOME.format(clinic=settings.clinic_name, url=url), now)
     db.commit()
     return ApproveOut(
         status=plan.status,

@@ -13,6 +13,7 @@ MEDICATION_DAYS = 7
 
 MEDICATION = "Reminder from your care team: {description}. Reply DONE when finished for today."
 SCHEDULE = "Time to schedule your {description}. Reply DONE once it is booked."
+WELCOME = "{clinic}: your care plan is ready. View it here: {url}"
 FOLLOW_UP = (
     "Reminder from your care team: {description}, around {due}. Reply DONE once it is booked."
 )
@@ -22,7 +23,7 @@ def _at_nine(day: date) -> datetime:
     return datetime.combine(day, SEND_TIME)
 
 
-def _lower_first(text: str) -> str:
+def lower_first(text: str) -> str:
     """'Schedule CT' -> 'schedule CT', but leave acronyms like 'CT sinus' alone."""
     if len(text) > 1 and text[1].isupper():
         return text
@@ -30,7 +31,7 @@ def _lower_first(text: str) -> str:
 
 
 def _item_reminders(item: Item, approved_at: datetime) -> list[Reminder]:
-    desc = _lower_first(item.description.strip().rstrip("."))
+    desc = lower_first(item.description.strip().rstrip("."))
     start = approved_at.date()
     times: list[tuple[datetime, str]] = []
     if item.type == "medication" and item.frequency:
