@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+/* Colors and type taken from docs/design/mockups.html */
+@theme {
+  --color-ink: #1f2937;
+  --color-mute: #6b7280;
+  --color-line: #e5e7eb;
+  --color-canvas: #f8fafc;
+  --color-brand: #0f766e;
+  --color-brand-2: #ccfbf1;
+  --color-side: #0b3b38;
+  --color-side-on: #145e58;
+  --color-side-text: #cde7e4;
+  --color-accent: #5eead4;
+  --color-warn: #b45309;
+  --color-warnbg: #fef3c7;
+  --color-bad: #b91c1c;
+  --color-badbg: #fee2e2;
+  --color-ok: #047857;
+  --color-okbg: #d1fae5;
+  --font-sans: var(--font-inter), -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-mono: "SF Mono", Menlo, monospace;
+}
+
+body {
+  color: var(--color-ink);
+  background: #fff;
+}
+
+mark {
+  background: #fef08a;
+  padding: 0 2px;
+  border-radius: 3px;
+  color: inherit;
+}

@@ -1,23 +1,39 @@
 # CareLoop
 
-CareLoop turns a physician's visit note into a staff-approved care plan. It sends the patient a plain-language summary and timed reminders, and gives the clinic a dashboard of overdue items. This is a CS146S Autumn 2026 final project, built with synthetic data only.
+CareLoop turns a physician's visit note into a staff-approved care plan. It sends the patient a plain-language summary and timed reminders, and gives the clinic a dashboard of overdue items. CS146S Autumn 2026 final project. Synthetic data only.
 
-## Start here
+## Setup
 
-1. Create an empty GitHub repo called `careloop` and clone it.
-2. Copy everything from this folder into the repo root and commit it.
-3. Copy `.env.example` to `.env` once it exists, and add `ANTHROPIC_API_KEY`. Without a key the app runs in mock mode.
-4. Run `gh auth refresh -s project` if you want the backlog synced to a GitHub Projects board.
-5. Open the folder in VS Code, start Claude Code, and paste the contents of `KICKOFF_PROMPT.md`.
+Needs Python 3.12 with `uv`, and Node 20 or newer.
 
-## What's in here
+```
+cp .env.example .env      # add ANTHROPIC_API_KEY and set LLM_MODE=real to use Claude
+make setup                # backend and frontend deps, Playwright browser, git hooks
+make seed                 # reset the SQLite db and load 3 demo patients
+make dev                  # backend on :8000, frontend on :3000
+```
 
-| Path | Purpose |
+If port 8000 or 3000 is taken, run `make dev BACKEND_PORT=8010 FRONTEND_PORT=3010`.
+
+## Commands
+
+| Command | What it does |
 |---|---|
-| `CLAUDE.md` | Project context, hard rules, architecture and milestones for Claude Code |
-| `BACKLOG.md` | 29 tasks across Alpha, Beta and Final, the source of truth for status |
-| `DEVLOG.md` | Running log Claude Code appends to after each task |
-| `KICKOFF_PROMPT.md` | The first message to paste into Claude Code |
-| `docs/writeups/` | Proposal, technical spec and alpha release, .tex and .pdf |
-| `docs/course/` | CS146S guideline PDFs for each writeup |
-| `docs/design/` | UI mockups as HTML and six rendered target screens |
+| `make test` | pytest in mock mode, offline |
+| `make eval` | extraction eval over `fixtures/`, mode from `LLM_MODE` |
+| `make lint` | Ruff and ESLint |
+| `make phi-scan` | fails on phone numbers, emails, DOBs or SSNs outside the synthetic allowlist |
+| `make e2e` | Playwright run of the 8-step alpha demo flow |
+| `make screenshots` | Playwright screenshots into `docs/screenshots/` |
+
+## Demo flow
+
+1. Open the dashboard, go to **New note**, pick Maria Lopez and load the sinusitis sample note.
+2. Review the extracted items and their source quotes, edit one, then **Generate summary**.
+3. **Approve and send**. Open the patient link.
+4. On the dashboard, **Advance 2 days**. The CT reminder shows up on **Messages**, the simulated phone.
+5. Reply `DONE` from the phone. Keep advancing the clock until an overdue flag appears.
+
+## Repo map
+
+See `CLAUDE.md` for the layout, data model and rules, `BACKLOG.md` for task status and `DEVLOG.md` for what happened each session.
