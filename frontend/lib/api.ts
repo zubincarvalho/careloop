@@ -90,6 +90,7 @@ export interface DashboardRow {
   next_due: { description: string; due_date: string } | null;
   overdue: { item_id: number; description: string; due_date: string }[];
   needs_reply: boolean;
+  replies: { id: number; body: string; created_at: string }[];
 }
 
 export interface Dashboard {
@@ -147,6 +148,7 @@ export const api = {
     if (!res.ok) throw new Error(`${res.status}: ${res.statusText}`);
   },
   dashboard: () => call<Dashboard>("/dashboard"),
+  resolveMessage: (id: number) => post<{ id: number }>(`/messages/${id}/resolve`),
   clock: () => call<{ now: string }>("/dev/clock"),
   runReminders: (now?: string) =>
     post<{ now: string; sent: number; overdue: { item_id: number; description: string }[] }>(

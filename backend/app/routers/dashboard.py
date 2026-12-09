@@ -40,8 +40,11 @@ def dashboard(
     now = get_now(db)
     today = now.date()
     week_ago = now - timedelta(days=7)
-    flagged = db.scalars(select(MessageLog).where(MessageLog.needs_staff_reply.is_(True))).all()
-    needs_reply = {m.patient_id for m in flagged}
+    flagged = db.scalars(
+        select(MessageLog)
+        .where(MessageLog.needs_staff_reply.is_(True))
+        .order_by(MessageLog.created_at, MessageLog.id)
+    ).all()
 
     rows = []
     totals = {"active_plans": 0, "open_items": 0, "completed_this_week": 0, "overdue_items": 0}
@@ -56,7 +59,12 @@ def dashboard(
             "total": 0,
             "next_due": None,
             "overdue": [],
-            "needs_reply": patient.id in needs_reply,
+            "needs_reply": any(m.patient_id == patient.id for m in flagged),
+            "replies": [
+                {"id": m.id, "body": m.body, "created_at": m.created_at}
+                for m in flagged
+                if m.patient_id == patient.id
+            ],
         }
         if plan and plan.status == "approved":
             tasks = [i for i in plan.items if i.type != "warning_sign"]

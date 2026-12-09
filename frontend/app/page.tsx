@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { Fragment, useState } from "react";
 import { DevClock } from "@/components/DevClock";
 import { PageHeader, StaffShell } from "@/components/StaffShell";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { api, type DashboardRow } from "@/lib/api";
-import { capitalize, formatPhone, shortDate } from "@/lib/format";
+import { capitalize, formatPhone, shortDate, timeLabel } from "@/lib/format";
 import { useLoad } from "@/lib/useLoad";
 import { cn } from "@/lib/utils";
 
@@ -19,16 +21,30 @@ function Stat({ value, label, tone }: { value: number; label: string; tone?: str
   );
 }
 
-function Flag({ row }: { row: DashboardRow }) {
+function ReplyBadge({ onClick }: { onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} title="Show the reply">
+      <Badge tone="warn" className="ml-1 cursor-pointer hover:underline">Needs reply</Badge>
+    </button>
+  );
+}
+
+function Flag({ row, onReply }: { row: DashboardRow; onReply: () => void }) {
   if (!row.plan_status) return <Badge>No plan</Badge>;
   if (row.plan_status === "draft") return <Badge tone="warn">Draft · needs approval</Badge>;
   if (row.overdue.length) return <Badge tone="bad">{row.overdue.length} overdue · call</Badge>;
-  if (row.needs_reply) return <Badge tone="warn">Needs reply</Badge>;
+  if (row.needs_reply) return <ReplyBadge onClick={onReply} />;
   return <Badge tone="ok">On track</Badge>;
 }
 
 export default function DashboardPage() {
   const { data, error, reload } = useLoad(api.dashboard);
+  const [openReplies, setOpenReplies] = useState<number | null>(null);
+  const toggle = (id: number) => setOpenReplies((cur) => (cur === id ? null : id));
+  const resolve = async (messageId: number) => {
+    await api.resolveMessage(messageId);
+    reload();
+  };
   const anyOverdue = (data?.totals.overdue_items ?? 0) > 0;
   const th = "border-b border-line px-3 py-2.5 text-left text-xs font-semibold uppercase tracking-[.04em] text-mute";
   const td = "border-b border-line p-3";
@@ -66,8 +82,8 @@ export default function DashboardPage() {
               </thead>
               <tbody>
                 {data.rows.map((row) => (
+                  <Fragment key={row.patient.id}>
                   <tr
-                    key={row.patient.id}
                     data-testid="patient-row"
                     className={cn(row.overdue.length > 0 && "bg-[#fff7f7]", "last:[&>td]:border-0")}
                   >
@@ -119,12 +135,34 @@ export default function DashboardPage() {
                       )}
                     </td>
                     <td className={td}>
-                      <Flag row={row} />
-                      {row.needs_reply && row.overdue.length > 0 && (
-                        <Badge tone="warn" className="ml-1">Needs reply</Badge>
+                      <Flag row={row} onReply={() => toggle(row.patient.id)} />
+                      {row.needs_reply && (row.overdue.length > 0 || row.plan_status !== "approved") && (
+                        <ReplyBadge onClick={() => toggle(row.patient.id)} />
                       )}
                     </td>
                   </tr>
+                  {openReplies === row.patient.id &&
+                    row.replies.map((m) => (
+                      <tr key={m.id} data-testid="staff-reply">
+                        <td className={td} />
+                        <td className={td} colSpan={3}>
+                          <span className="text-xs text-mute">
+                            Patient texted at {timeLabel(m.created_at)}, {shortDate(m.created_at)}:
+                          </span>
+                          <br />“{m.body}”
+                          <br />
+                          <span className="text-xs text-mute">
+                            Call {formatPhone(row.patient.phone)} from the clinic line, then mark it handled.
+                          </span>
+                        </td>
+                        <td className={td}>
+                          <Button size="sm" onClick={() => resolve(m.id)}>
+                            Mark handled
+                          </Button>
+                        </td>
+                      </tr>
+                    ))}
+                  </Fragment>
                 ))}
               </tbody>
             </table>

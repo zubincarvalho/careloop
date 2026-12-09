@@ -223,3 +223,10 @@
 - `frontend/e2e/screenshots.spec.ts` runs the same flow and saves the six screens to `docs/screenshots/` with the mockup file names, at 2x scale. All six match the mockup pixel sizes exactly: 2400x1400 desktop and 780x1120 phone.
 - CL-16 stays To Do: the screenshots are part of it, but updating `alpha_release.tex` waits for Zubin's go-ahead.
 - Checks: `make lint` clean, `make test` 66 passed, `make phi-scan` passed on 139 files, `make eval` in mock mode PASS with recall 1.00 and precision 1.00, `make e2e` 1 passed, `make screenshots` 1 passed.
+
+## 2026-12-09 · Staff can clear "Needs reply" flags
+
+- Before this, a "Needs reply" flag on the dashboard could never be cleared. Clicking the badge now opens the patient's text, with their phone number and a "Mark handled" button. The button calls the new `POST /messages/{id}/resolve` endpoint, which clears the flag.
+- Staff can't type a reply in the app. They call the patient from the clinic line, so no free text goes out by SMS. This keeps rule 4: every outbound SMS is still templated.
+- Each dashboard row now includes a `replies` list with that patient's flagged texts.
+- Tests: 2 new backend tests, 68 passed. The e2e demo flow gained a step after step 8 that opens James's reply and marks it handled; `make e2e` passes. Screenshots are unchanged.

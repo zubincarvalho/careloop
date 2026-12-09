@@ -2,7 +2,7 @@
 
 from xml.sax.saxutils import escape
 
-from fastapi import APIRouter, Depends, Form, Response
+from fastapi import APIRouter, Depends, Form, HTTPException, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -100,3 +100,14 @@ def outbox(patient_id: int, db: Session = Depends(get_db)) -> list[dict]:
         {"id": m.id, "direction": m.direction, "body": m.body, "created_at": m.created_at}
         for m in rows
     ]
+
+
+@router.post("/messages/{message_id}/resolve")
+def resolve_message(message_id: int, db: Session = Depends(get_db)) -> dict:
+    """Staff mark an inbound reply as handled, which clears its dashboard flag."""
+    message = db.get(MessageLog, message_id)
+    if message is None or message.direction != "in":
+        raise HTTPException(404, "inbound message not found")
+    message.needs_staff_reply = False
+    db.commit()
+    return {"id": message.id, "needs_staff_reply": False}

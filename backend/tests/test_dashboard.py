@@ -38,3 +38,23 @@ def test_overdue_flag_after_clock_passes_due_date(demo):
     assert body["totals"]["overdue_items"] == 1
     only = demo.get("/dashboard", params={"flag": "overdue"}).json()["rows"]
     assert [r["patient"]["display_name"] for r in only] == ["James Chen"]
+
+
+def test_staff_can_clear_a_needs_reply_flag(demo):
+    james = next(r for r in demo.get("/dashboard").json()["rows"] if r["needs_reply"])
+    [reply] = james["replies"]
+    assert reply["body"]
+    assert demo.post(f"/messages/{reply['id']}/resolve").status_code == 200
+    body = demo.get("/dashboard").json()
+    assert body["totals"]["replies_needing_staff"] == 0
+    assert not any(r["needs_reply"] for r in body["rows"])
+
+
+def test_resolve_rejects_outbound_and_missing_messages(demo, db):
+    from sqlalchemy import select
+
+    from app.models import MessageLog
+
+    out = db.scalars(select(MessageLog).where(MessageLog.direction == "out")).first()
+    assert demo.post(f"/messages/{out.id}/resolve").status_code == 404
+    assert demo.post("/messages/99999/resolve").status_code == 404
