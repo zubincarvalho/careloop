@@ -59,3 +59,18 @@
 - An `LLMError` becomes a 502.
 - Tests cover a fixture extraction with 5 items and 0 dropped, a fake LLM result where 1 of 2 items has an invented quote and is dropped, 404s, and the 502.
 - `pytest` 26 passed.
+
+## 2026-12-09 · CL-06 Staff review page
+
+- Backend endpoints:
+  - `GET /plans/{id}` returns the note text, patient, items and reminders.
+  - `PATCH /items/{id}` saves staff edits and sets `edited`.
+  - `POST /plans/{id}/items` and `DELETE /items/{id}` are not in the spec's API table. They were added because CL-06 asks for add and delete.
+  - `GET /plans`, `GET /patients` and `GET /dev/sample-notes` feed the frontend.
+  - Edits are only allowed on draft plans; an approved plan returns 409. Any edit clears a generated summary so it has to be regenerated from the current items.
+- Frontend:
+  - `/notes/new` has a patient picker, a visit reason field, a "Load sample note" picker over the fixtures, and the note textarea. It posts the note, runs extraction and redirects to the plan.
+  - `/plans/[id]` in draft shows the review layout from the mockup: the visit note with each source quote highlighted, item cards with type chip, timing, description and italic quote, and click-to-edit with delete. "+ Add item" opens an inline form. Edited items get the teal outline. Staff-added items say "Added by staff, no source quote".
+- Turned off the Next.js dev indicator so it does not appear in screenshots. Added a small `useLoad` hook because React's `set-state-in-effect` lint rule rejects the usual fetch-in-effect pattern.
+- Compared a 1200x700 screenshot of the review page against `docs/design/screenshots/review.png`. Layout, colors and content match. One difference: mock-mode quotes are whole sentences, so the warning sign highlight starts at "Return sooner" where the mockup starts at "fever".
+- `pytest` 31 passed. `tsc` and ESLint clean.
