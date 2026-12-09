@@ -49,3 +49,13 @@
   - I checked all 50 mock quotes by eye. Each points at the right sentence and is an exact substring.
 - Mock summary is a deterministic stand-in built from the items. Real summaries come from Claude.
 - `pytest` 21 passed, `ruff` clean.
+
+## 2026-12-09 · CL-05 Extraction endpoint
+
+- `POST /notes` stores a note for a patient, stamped with the dev clock time, and returns `note_id`.
+- `POST /notes/{id}/extract` runs `services/extraction.py`, saves a draft `CarePlan` with its items, and returns `plan_id`, the items and a `dropped` count. It takes an optional `title`, the visit reason.
+- Each `source_quote` must be an exact substring of the note. The check ignores line wrapping and repeated spaces because the fixture notes are hard-wrapped. Items that fail it are dropped with a logged warning.
+- `due_date` is the note date plus `due_in_days`. Vague timing stays null.
+- An `LLMError` becomes a 502.
+- Tests cover a fixture extraction with 5 items and 0 dropped, a fake LLM result where 1 of 2 items has an invented quote and is dropped, 404s, and the 502.
+- `pytest` 26 passed.

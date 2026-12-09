@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app import models  # noqa: F401  registers tables
 from app.config import settings
 from app.db import Base, engine
+from app.routers import notes
 
 Base.metadata.create_all(engine)
 
@@ -22,3 +23,6 @@ app.add_middleware(
 @app.get("/health")
 def health() -> dict:
     return {"ok": True, "llm_mode": settings.llm_mode}
+
+
+app.include_router(notes.router)

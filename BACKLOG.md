@@ -12,7 +12,7 @@ Milestones: **Alpha**, then **Beta**, then **Final**, built in that order.
 | CL-02 | Data model and seed | SQLAlchemy models for Patient, Note, CarePlan, Item, Reminder, MessageLog on SQLite. `make seed` loads 3 demo patients. | Done | High |
 | CL-03 | Synthetic fixtures | Write 12 synthetic visit notes with expected item JSON, covering ENT, primary care, cardiology and the edge cases listed in CLAUDE.md. | Done | High |
 | CL-04 | LLM wrapper with mock mode | `services/llm.py` with real Anthropic calls and a mock mode that returns fixture outputs. | Done | High |
-| CL-05 | Extraction endpoint | `POST /notes` and `POST /notes/{id}/extract` returning validated items with source quotes. Drop items whose quote is not in the note. | To Do | High |
+| CL-05 | Extraction endpoint | `POST /notes` and `POST /notes/{id}/extract` returning validated items with source quotes. Drop items whose quote is not in the note. | Done | High |
 | CL-06 | Staff review page | Next.js page listing draft items with their source quotes, inline edit, delete, and add item. | To Do | High |
 | CL-07 | Summary and approval | `POST /plans/{id}/summary` from approved items with reading grade; `POST /plans/{id}/approve` locks the plan, creates a patient token and reminders. | To Do | High |
 | CL-08 | Approval guard test | Test that no SMS is sent and no patient view loads for a plan in draft status. | To Do | High |
