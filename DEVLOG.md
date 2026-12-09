@@ -204,3 +204,22 @@
 - Probe: staging a file with a non-555 phone number made the hook exit 1 and name the file and line. The probe file was removed.
 - On its first full run the scan caught a DOB-shaped sample in its own test file. The test now builds all bad samples at runtime.
 - `make phi-scan`: passed, 129 files checked. `pytest` 65 passed. This includes 5 scanner tests: synthetic values pass, real-shaped phone, email, SSN and DOB fail, the allowlist works, file and line reporting works, and the repo is clean.
+
+## 2026-12-09 · Alpha demo flow e2e test and real screenshots
+
+- `frontend/e2e/demo_flow.spec.ts` runs the 8-step alpha demo flow from CLAUDE.md. `make e2e` passes. Playwright starts its own backend on :8100 with `backend/e2e.db` in mock mode and its own frontend on :3100, so it never touches the dev database. The steps live in `e2e/flow.ts`:
+  1. Reset to the demo seed and paste the sinusitis note for Maria Lopez.
+  2. Extraction returns 5 items. Quotes are shown and highlighted in the note.
+  3. Staff edit the CT item to "Schedule CT scan of sinuses, no contrast", see "Due Nov 19 · edited", generate the summary and approve: "Approved by staff-demo on Nov 5 at 9:00 AM · 17 reminders scheduled".
+  4. The summary shows reading grade 4.1, which the test checks is at most 6.
+  5. The patient view loads from the token link with 4 tasks and the ER box.
+  6. "Advance 2 days" moves the clock to Sat Nov 7, and the CT reminder appears on `/dev/phone`.
+  7. The patient replies DONE and gets "Thanks, we marked CT scan of sinuses, no contrast as done." The dashboard shows Maria at 1 of 4 with next due "Return visit to review CT · Dec 17".
+  8. Advancing to Wed Nov 11 shows "1 overdue · call" for James Chen, whose audiogram was due Nov 9.
+- Bugs the e2e run found and I fixed:
+  - Saving an item edit silently failed. The editor sent the whole item, and the backend rejected the extra fields with a 422. The editor now sends only the four editable fields and shows save errors.
+  - With a staff edit that starts with a verb, the reminder read "Time to schedule your schedule CT scan". Templates now drop a leading "schedule", "book" or "get" from the description. The text is still fully templated.
+  - The phone's reply bubbles stretched to 78% width; they now fit their text.
+- `frontend/e2e/screenshots.spec.ts` runs the same flow and saves the six screens to `docs/screenshots/` with the mockup file names, at 2x scale. All six match the mockup pixel sizes exactly: 2400x1400 desktop and 780x1120 phone.
+- CL-16 stays To Do: the screenshots are part of it, but updating `alpha_release.tex` waits for Zubin's go-ahead.
+- Checks: `make lint` clean, `make test` 66 passed, `make phi-scan` passed on 139 files, `make eval` in mock mode PASS with recall 1.00 and precision 1.00, `make e2e` 1 passed, `make screenshots` 1 passed.

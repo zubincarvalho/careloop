@@ -28,13 +28,22 @@ export function ItemEditor({
   onDelete?: () => Promise<void>;
   saveLabel?: string;
 }) {
-  const [f, setF] = useState<ItemFields>(initial);
+  const [f, setF] = useState<ItemFields>({
+    type: initial.type,
+    description: initial.description,
+    due_date: initial.due_date,
+    frequency: initial.frequency,
+  });
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const input = "rounded-md border border-line px-2 py-1.5 text-sm";
   const run = async (fn: () => Promise<void>) => {
     setBusy(true);
+    setError(null);
     try {
       await fn();
+    } catch (e) {
+      setError(String(e));
     } finally {
       setBusy(false);
     }
@@ -73,6 +82,7 @@ export function ItemEditor({
         value={f.description}
         onChange={(e) => setF({ ...f, description: e.target.value })}
       />
+      {error && <p className="text-xs text-bad">{error}</p>}
       <div className="flex gap-2">
         <Button size="sm" variant="primary" disabled={busy || !f.description.trim()} onClick={() => run(() => onSave(f))}>
           {saveLabel}

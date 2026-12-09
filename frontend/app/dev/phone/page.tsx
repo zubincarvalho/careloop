@@ -81,7 +81,7 @@ function Phone() {
               <div
                 data-testid={m.direction === "out" ? "sms-in" : "sms-out"}
                 className={cn(
-                  "mb-[9px] max-w-[78%] break-words rounded-[17px] px-[13px] py-2.5 text-[14.5px] leading-[1.4]",
+                  "mb-[9px] w-fit max-w-[78%] break-words rounded-[17px] px-[13px] py-2.5 text-[14.5px] leading-[1.4]",
                   m.direction === "out"
                     ? "rounded-bl-[5px] bg-line"
                     : "ml-auto rounded-br-[5px] bg-[#0b84ff] text-white",

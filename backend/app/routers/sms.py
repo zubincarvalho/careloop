@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from app.db import get_db
 from app.models import CarePlan, Item, MessageLog, Note, Patient, Reminder
 from app.services.clock import get_now
-from app.services.reminders import lower_first
+from app.services.reminders import task_phrase
 from app.services.sms import send_plan_message
 
 router = APIRouter(tags=["sms"])
@@ -82,7 +82,7 @@ def inbound_sms(
         return _twiml(reply)
 
     item.status, item.completed_at = "done", now
-    reply = DONE_REPLY.format(description=lower_first(item.description.rstrip(".")))
+    reply = DONE_REPLY.format(description=task_phrase(item.description))
     send_plan_message(db, item.plan, reply, now)
     db.commit()
     return _twiml(reply)

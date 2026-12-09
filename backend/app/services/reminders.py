@@ -1,5 +1,6 @@
 """Reminder schedule from fixed templates. Reminder text is never LLM-generated."""
 
+import re
 from datetime import date, datetime, time, timedelta
 
 from sqlalchemy import select
@@ -30,8 +31,14 @@ def lower_first(text: str) -> str:
     return text[:1].lower() + text[1:]
 
 
+def task_phrase(description: str) -> str:
+    """'Schedule CT scan of sinuses.' -> 'CT scan of sinuses', so templates read naturally."""
+    text = re.sub(r"(?i)^(schedule|book|get|have|do)\s+(an?\s+|the\s+)?", "", description.strip())
+    return lower_first(text.rstrip("."))
+
+
 def _item_reminders(item: Item, approved_at: datetime) -> list[Reminder]:
-    desc = lower_first(item.description.strip().rstrip("."))
+    desc = task_phrase(item.description)
     start = approved_at.date()
     times: list[tuple[datetime, str]] = []
     if item.type == "medication" and item.frequency:

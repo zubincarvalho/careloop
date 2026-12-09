@@ -86,3 +86,14 @@ def test_mock_summaries_and_grades_for_all_fixtures(client):
         grades[note.stem] = client.post(f"/plans/{plan['id']}/summary").json()["summary_grade"]
     assert len(grades) == 12
     print("mock summary grades:", grades)
+
+
+def test_task_phrase_keeps_templates_grammatical():
+    from app.services.reminders import task_phrase
+
+    assert (
+        task_phrase("Schedule CT scan of sinuses, no contrast") == "CT scan of sinuses, no contrast"
+    )
+    assert task_phrase("Get a repeat A1c.") == "repeat A1c"
+    assert task_phrase("audiogram") == "audiogram"
+    assert task_phrase("Return visit to review CT") == "return visit to review CT"
