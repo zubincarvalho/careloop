@@ -8,3 +8,13 @@
 - Makefile targets: setup, dev, seed, test, eval, lint, phi-scan, e2e, screenshots. Ports are overridable with `BACKEND_PORT` and `FRONTEND_PORT` because port 8000 was already taken on this machine.
 - `scripts/create_issues.sh` written. Not run: the `gh` CLI is not installed and the repo has no GitHub remote yet.
 - Checks: `pytest` 1 passed. `make dev BACKEND_PORT=8010 FRONTEND_PORT=3010` served `/health` and the dashboard page.
+
+## 2026-12-09 · CL-02 Data model and seed
+
+- `app/models.py` has the six tables from CLAUDE.md. Additions not in the CLAUDE.md data model, each needed by a mockup or the demo:
+  - `CarePlan.title`, the visit reason shown as "Chronic sinusitis" on the dashboard.
+  - `Item.edited`, so the review screen can tag an item "edited".
+  - `MessageLog.needs_staff_reply`, which drives the "Needs reply" flag.
+  - A one-row `DevClock` table. Every time-dependent path reads "now" from it, so the dev clock survives restarts.
+- `make seed` resets the SQLite db and loads Maria Lopez, James Chen and Priya Shah with `+1555010xxxx` numbers. It sets the dev clock to Thu Nov 5 2026 9:00 AM to line up with the mockup dates. Seeded care plans for James and Priya are added once extraction and approval exist.
+- Tests run against a temp SQLite file in mock mode. `pytest` 3 passed.

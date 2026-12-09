@@ -1,0 +1,28 @@
+"""Test setup: a throwaway SQLite file and mock LLM mode, set before the app is imported."""
+
+import os
+import tempfile
+
+_tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
+os.environ["DATABASE_URL"] = f"sqlite:///{_tmp.name}"
+os.environ["LLM_MODE"] = "mock"
+
+import pytest  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
+
+from app.db import SessionLocal  # noqa: E402
+from app.main import app  # noqa: E402
+from app.seed import reset_db, seed  # noqa: E402
+
+
+@pytest.fixture()
+def db():
+    reset_db()
+    with SessionLocal() as session:
+        seed(session)
+        yield session
+
+
+@pytest.fixture()
+def client(db):
+    return TestClient(app)

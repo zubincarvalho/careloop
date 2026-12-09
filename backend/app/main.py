@@ -4,6 +4,10 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
+from app import models  # noqa: F401  registers tables
+from app.db import Base, engine
+
+Base.metadata.create_all(engine)
 
 app = FastAPI(title="CareLoop API", version="0.1.0")
 app.add_middleware(
