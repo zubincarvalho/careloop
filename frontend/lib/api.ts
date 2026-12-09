@@ -122,6 +122,12 @@ export const api = {
     });
     if (!res.ok) throw new Error(`${res.status}: ${res.statusText}`);
   },
+  clock: () => call<{ now: string }>("/dev/clock"),
+  runReminders: (now?: string) =>
+    post<{ now: string; sent: number; overdue: { item_id: number; description: string }[] }>(
+      `/dev/run-reminders${now ? `?now=${encodeURIComponent(now)}` : ""}`,
+    ),
+  reset: () => post<{ patients: number }>("/dev/reset"),
   summary: (planId: number) =>
     post<{ summary_text: string; summary_grade: number }>(`/plans/${planId}/summary`),
   approve: (planId: number, approver_id = "staff-demo") =>

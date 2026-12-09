@@ -64,3 +64,15 @@ export function quoteRanges(note: string, quotes: string[]): [number, number][] 
   }
   return merged;
 }
+
+/** Local wall-clock ISO string without timezone, as the backend stores it. */
+export function toLocalIso(d: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:00`;
+}
+
+export function addDays(value: string, days: number): string {
+  const d = parseLocal(value);
+  d.setDate(d.getDate() + days);
+  return toLocalIso(d);
+}

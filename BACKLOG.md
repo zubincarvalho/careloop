@@ -18,7 +18,7 @@ Milestones: **Alpha**, then **Beta**, then **Final**, built in that order.
 | CL-08 | Approval guard test | Test that no SMS is sent and no patient view loads for a plan in draft status. | Done | High |
 | CL-09 | Patient view | `/p/[token]` mobile page showing summary, checklist and warning signs, with mark done buttons. | Done | High |
 | CL-10 | Fake SMS and phone simulator | FakeSmsSender writing to MessageLog, `/dev/phone` page showing the thread, reply box posting to the SMS webhook. | Done | High |
-| CL-11 | Reminder runner with dev clock | `POST /dev/run-reminders?now=` sends due reminders and marks overdue items. Button on the dashboard to advance time. | To Do | Medium |
+| CL-11 | Reminder runner with dev clock | `POST /dev/run-reminders?now=` sends due reminders and marks overdue items. Button on the dashboard to advance time. | Done | Medium |
 | CL-12 | Clinic dashboard | Patients with item counts, overdue flags and "needs staff reply" flags. | To Do | High |
 | CL-13 | Extraction eval script | `evals/run_eval.py` with recall and precision per type, threshold exit code, results.json. | To Do | High |
 | CL-14 | CI workflow | GitHub Actions running lint, tests, PHI scan and mock eval as required checks on main. | To Do | Medium |

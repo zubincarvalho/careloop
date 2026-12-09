@@ -43,8 +43,8 @@ def test_reminder_runner_skips_draft_plans(client, db):
     assert send_due(db, FAR_FUTURE) == []
     assert _outbound(db) == []
     res = client.post("/dev/run-reminders", params={"now": FAR_FUTURE.isoformat()})
-    if res.status_code != 404:  # endpoint lands in CL-11
-        assert res.status_code == 200
+    assert res.status_code == 200
+    assert res.json()["sent"] == 0
     assert _outbound(db) == []
 
 

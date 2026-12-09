@@ -87,3 +87,23 @@ def send_due(db: Session, now: datetime) -> list[Reminder]:
                 item.status, item.completed_at = "pending", None
     db.commit()
     return list(due)
+
+
+OVERDUE_TYPES = ("test", "referral", "follow_up")
+
+
+def is_overdue(item: Item, today: date) -> bool:
+    """Pending task past its due date. Medications and warning signs are never overdue."""
+    return (
+        item.type in OVERDUE_TYPES
+        and item.status == "pending"
+        and item.due_date is not None
+        and item.due_date < today
+    )
+
+
+def overdue_items(db: Session, today: date) -> list[Item]:
+    items = db.scalars(
+        select(Item).join(CarePlan).where(CarePlan.status == "approved").order_by(Item.due_date)
+    ).all()
+    return [i for i in items if is_overdue(i, today)]

@@ -145,3 +145,13 @@
 - Signature verification is deferred to CL-22 with Twilio.
 - The guard control test now expects 18 outbound messages: 17 reminders plus the welcome text.
 - `pytest` 51 passed.
+
+## 2026-12-09 · CL-11 Reminder runner with dev clock
+
+- `POST /dev/run-reminders?now=` moves the dev clock to `now`, sends every unsent reminder with `send_at <= now` through the guarded sender, and returns the count sent plus the overdue items. With no `now` it runs at the current clock.
+- `GET /dev/clock` returns the clock. `POST /dev/reset` drops the db and reloads the seed.
+- Overdue means a pending test, referral or follow-up whose due date is before the clock's date. It is computed from the dev clock on read instead of stored as a flag, so it cannot go stale when an item is marked done.
+- Dashboard header now has "Dev clock: Thu Nov 5, 9:00 AM" and the "Advance 2 days ▸" button from the mockup. The rest of the dashboard comes in CL-12.
+- The CL-08 guard test now requires `/dev/run-reminders` to return 200 with 0 sent for a draft plan. While the endpoint did not exist it tolerated a 404.
+- Measured: advancing the approved sinusitis plan from Nov 5 to Nov 7 sends 5 reminders, 2 medications on each of Nov 6 and Nov 7 plus the CT reminder. The CT item is not overdue on Nov 19, its due date, and is overdue on Nov 21.
+- `pytest` 55 passed.
