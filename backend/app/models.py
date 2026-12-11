@@ -98,3 +98,64 @@ class DevClock(Base):
     __tablename__ = "dev_clock"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     now: Mapped[datetime] = mapped_column(DateTime)
+
+
+class Visit(Base):
+    """A recorded visit conversation that the visit agent turns into a draft plan."""
+
+    __tablename__ = "visits"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    patient_id: Mapped[int] = mapped_column(ForeignKey("patients.id"))
+    plan_id: Mapped[int | None] = mapped_column(ForeignKey("care_plans.id"), nullable=True)
+    transcript: Mapped[str] = mapped_column(Text)  # "Doctor: ..." lines, also the plan's note
+    status: Mapped[str] = mapped_column(String(16), default="running")  # running | done | error
+    agent_mode: Mapped[str] = mapped_column(String(16))  # real | replay
+    soap_json: Mapped[str | None] = mapped_column(Text, nullable=True)  # soapnote response
+    final_message: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime)
+
+    steps: Mapped[list["AgentStep"]] = relationship(
+        back_populates="visit", cascade="all, delete-orphan", order_by="AgentStep.step"
+    )
+
+
+class AgentStep(Base):
+    """One tool call of the visit agent, saved as it runs so the UI can stream it."""
+
+    __tablename__ = "agent_steps"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    visit_id: Mapped[int] = mapped_column(ForeignKey("visits.id"))
+    step: Mapped[int] = mapped_column(Integer)
+    tool: Mapped[str] = mapped_column(String(40))
+    input_summary: Mapped[str] = mapped_column(Text, default="")
+    output_summary: Mapped[str] = mapped_column(Text, default="")
+    duration_ms: Mapped[int] = mapped_column(Integer, default=0)
+    status: Mapped[str] = mapped_column(String(16), default="running")  # running|ok|warn|error
+
+    visit: Mapped[Visit] = relationship(back_populates="steps")
+
+
+class StaffQuestion(Base):
+    """A question the agent asked instead of guessing. Open questions block approval."""
+
+    __tablename__ = "staff_questions"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    plan_id: Mapped[int] = mapped_column(ForeignKey("care_plans.id"))
+    question: Mapped[str] = mapped_column(Text)
+    item_description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    answer: Mapped[str | None] = mapped_column(Text, nullable=True)
+    answered_by: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    answered_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+
+class StaffAlert(Base):
+    """A red dashboard alert, for example a patient text that mentions a warning sign."""
+
+    __tablename__ = "staff_alerts"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    patient_id: Mapped[int] = mapped_column(ForeignKey("patients.id"))
+    message_id: Mapped[int | None] = mapped_column(ForeignKey("message_log.id"), nullable=True)
+    kind: Mapped[str] = mapped_column(String(24))  # warning_sign
+    detail: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime)
+    resolved: Mapped[bool] = mapped_column(Boolean, default=False)

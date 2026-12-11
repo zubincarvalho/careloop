@@ -1,0 +1,12 @@
+Doctor: Your sneezing and itchy eyes sound like seasonal allergies.
+Patient: It happens every spring.
+Doctor: Your nasal lining is pale and swollen, which fits allergies.
+Doctor: Start cetirizine 10 milligrams daily.
+Patient: Cetirizine made me really drowsy the last time I took it.
+Doctor: Then skip the cetirizine and take loratadine 10 milligrams daily instead.
+Doctor: Use fluticasone, one spray in each nostril daily.
+Patient: Should I keep the ibuprofen I take for headaches?
+Doctor: Yes, keep taking it as needed.
+Doctor: Actually, stop the ibuprofen for now since it can irritate your stomach with the other medicines.
+Doctor: If you still have symptoms in three months, come back to see me.
+Patient: Okay, thank you.

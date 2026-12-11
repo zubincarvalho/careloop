@@ -3,10 +3,11 @@
 import secrets
 from datetime import datetime
 
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.config import settings
-from app.models import CarePlan, Reminder
+from app.models import CarePlan, Reminder, StaffQuestion
 from app.services.reminders import WELCOME, build_schedule
 from app.services.sms import send_plan_message
 
@@ -20,6 +21,11 @@ def approve_plan(db: Session, plan: CarePlan, approver: str, now: datetime) -> l
         raise ApprovalError("plan is already approved")
     if not plan.summary_text:
         raise ApprovalError("generate and review the summary before approving")
+    open_questions = db.scalar(
+        select(func.count()).where(StaffQuestion.plan_id == plan.id, StaffQuestion.answer.is_(None))
+    )
+    if open_questions:
+        raise ApprovalError(f"answer the {open_questions} open agent question(s) first")
     plan.status = "approved"
     plan.approved_by = approver
     plan.approved_at = now

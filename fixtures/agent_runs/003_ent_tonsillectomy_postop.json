@@ -1,0 +1,70 @@
+{
+ "transcript": "003_ent_tonsillectomy_postop",
+ "transcript_key": "75a8665550df6eb2",
+ "source": "scripted",
+ "note": "Fixed tool sequence built from the expected items, not a recorded Claude run.",
+ "calls": [
+  {
+   "tool": "get_soap_draft",
+   "input": {
+    "router": "viterbi"
+   }
+  },
+  {
+   "tool": "extract_items",
+   "input": {
+    "items": [
+     {
+      "type": "medication",
+      "description": "acetaminophen 500 mg every 6 hours as needed for pain",
+      "due_in_days": 0,
+      "frequency": "every 6 hours as needed",
+      "source_quote": "Take acetaminophen 500 milligrams every six hours as needed for pain.",
+      "source_line": 6
+     },
+     {
+      "type": "medication",
+      "description": "ibuprofen 400 mg every 8 hours with food for 5 days",
+      "due_in_days": 0,
+      "frequency": "every 8 hours",
+      "source_quote": "Also take ibuprofen 400 milligrams every eight hours with food for five days.",
+      "source_line": 7
+     },
+     {
+      "type": "follow_up",
+      "description": "post-op visit",
+      "due_in_days": 14,
+      "frequency": null,
+      "source_quote": "I want to see you for a post-op visit in two weeks.",
+      "source_line": 9
+     },
+     {
+      "type": "warning_sign",
+      "description": "bleeding from the mouth or throat, fever over 101.5, or unable to drink fluids",
+      "due_in_days": null,
+      "frequency": null,
+      "source_quote": "Call us or go to the emergency room for bleeding from the mouth or throat, fever over 101.5, or if you are unable to drink fluids.",
+      "source_line": 10
+     }
+    ]
+   }
+  },
+  {
+   "tool": "verify_quotes",
+   "input": {}
+  },
+  {
+   "tool": "check_conflicts",
+   "input": {}
+  },
+  {
+   "tool": "rewrite_summary",
+   "input": {}
+  },
+  {
+   "tool": "propose_schedule",
+   "input": {}
+  }
+ ],
+ "final_text": "Drafted 4 items with quotes from the transcript."
+}

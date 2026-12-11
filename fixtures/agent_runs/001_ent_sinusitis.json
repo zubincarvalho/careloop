@@ -1,0 +1,85 @@
+{
+ "transcript": "001_ent_sinusitis",
+ "transcript_key": "3bd8ac7f9f0dc15d",
+ "source": "scripted",
+ "note": "Fixed tool sequence built from the expected items, not a recorded Claude run.",
+ "calls": [
+  {
+   "tool": "get_soap_draft",
+   "input": {
+    "router": "viterbi"
+   }
+  },
+  {
+   "tool": "extract_items",
+   "input": {
+    "items": [
+     {
+      "type": "medication",
+      "description": "fluticasone 2 sprays each nostril twice daily",
+      "due_in_days": 0,
+      "frequency": "twice daily",
+      "source_quote": "Start fluticasone, two sprays in each nostril twice a day.",
+      "source_line": 6
+     },
+     {
+      "type": "medication",
+      "description": "saline nasal rinse daily",
+      "due_in_days": 0,
+      "frequency": "daily",
+      "source_quote": "Also do a saline rinse once a day.",
+      "source_line": 8
+     },
+     {
+      "type": "test",
+      "description": "CT sinus without contrast",
+      "due_in_days": 14,
+      "frequency": null,
+      "source_quote": "I am ordering a CT scan of your sinuses without contrast, please get it done within two weeks.",
+      "source_line": 9
+     },
+     {
+      "type": "follow_up",
+      "description": "return visit to review CT",
+      "due_in_days": null,
+      "frequency": null,
+      "source_quote": "Come back after the scan so we can go over the results.",
+      "source_line": 11
+     },
+     {
+      "type": "warning_sign",
+      "description": "fever over 102, vision changes, or severe headache",
+      "due_in_days": null,
+      "frequency": null,
+      "source_quote": "If you get a fever over 102, any vision changes, or a severe headache, go to the emergency room.",
+      "source_line": 14
+     }
+    ]
+   }
+  },
+  {
+   "tool": "verify_quotes",
+   "input": {}
+  },
+  {
+   "tool": "check_conflicts",
+   "input": {}
+  },
+  {
+   "tool": "ask_staff",
+   "input": {
+    "question": "The doctor said to come back after the CT scan but gave no date. When should the return visit be?",
+    "item_index": 3
+   }
+  },
+  {
+   "tool": "rewrite_summary",
+   "input": {}
+  },
+  {
+   "tool": "propose_schedule",
+   "input": {}
+  }
+ ],
+ "final_text": "Drafted 5 items with quotes from the transcript and left 1 question for staff."
+}

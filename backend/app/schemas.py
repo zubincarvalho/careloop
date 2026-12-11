@@ -95,6 +95,16 @@ class ReminderOut(BaseModel):
     body: str
 
 
+class QuestionOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    question: str
+    item_description: str | None
+    answer: str | None
+    answered_by: str | None
+    answered_at: datetime | None
+
+
 class PlanOut(BaseModel):
     id: int
     status: str
@@ -109,6 +119,8 @@ class PlanOut(BaseModel):
     patient_token: str | None
     items: list[ItemOut]
     reminders: list[ReminderOut]
+    questions: list[QuestionOut] = []
+    visit_id: int | None = None
 
 
 class SummaryOut(BaseModel):

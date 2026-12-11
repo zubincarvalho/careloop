@@ -13,6 +13,7 @@ dependencies = [
     "textstat>=0.7",
     "rapidfuzz>=3.9",
     "python-multipart>=0.0.9",
+    "httpx>=0.27",
 ]
 
 [dependency-groups]

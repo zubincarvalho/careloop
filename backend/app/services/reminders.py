@@ -65,6 +65,12 @@ def _item_reminders(item: Item, approved_at: datetime) -> list[Reminder]:
     return out
 
 
+def preview_schedule(items: list[Item], approved_at: datetime) -> list[tuple[datetime, str]]:
+    """What build_schedule would create for these items, as (send_at, body). Saves nothing."""
+    rows = [(r.send_at, r.body) for item in items for r in _item_reminders(item, approved_at)]
+    return sorted(rows, key=lambda row: row[0])
+
+
 def build_schedule(plan: CarePlan, approved_at: datetime) -> list[Reminder]:
     """Reminders for an approved plan. Caller must have approved the plan first."""
     if plan.status != "approved":

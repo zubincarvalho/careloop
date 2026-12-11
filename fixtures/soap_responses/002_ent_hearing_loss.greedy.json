@@ -1,0 +1,249 @@
+{
+ "key": "b18879d8ff09b575",
+ "request": {
+  "utterances": [
+   {
+    "speaker": "Doctor",
+    "text": "What has been going on with your hearing?"
+   },
+   {
+    "speaker": "Patient",
+    "text": "Over the last six months it has gotten harder to hear out of my left ear."
+   },
+   {
+    "speaker": "Patient",
+    "text": "Sometimes I hear a ringing too."
+   },
+   {
+    "speaker": "Doctor",
+    "text": "Any ear pain or drainage?"
+   },
+   {
+    "speaker": "Patient",
+    "text": "No pain and no drainage."
+   },
+   {
+    "speaker": "Doctor",
+    "text": "Both eardrums look intact and there is no fluid behind them."
+   },
+   {
+    "speaker": "Doctor",
+    "text": "I think this is gradual hearing loss on the left, and we need to measure it."
+   },
+   {
+    "speaker": "Doctor",
+    "text": "Please get an audiogram within one week."
+   },
+   {
+    "speaker": "Patient",
+    "text": "Okay."
+   },
+   {
+    "speaker": "Doctor",
+    "text": "I am also referring you to audiology for a hearing aid evaluation within ten days."
+   },
+   {
+    "speaker": "Doctor",
+    "text": "Then come back in four weeks so we can review the audiogram together."
+   },
+   {
+    "speaker": "Patient",
+    "text": "That works for me."
+   },
+   {
+    "speaker": "Doctor",
+    "text": "If you have sudden hearing loss, ear drainage, or dizziness, seek care right away."
+   },
+   {
+    "speaker": "Patient",
+    "text": "I will, thanks."
+   }
+  ],
+  "router": "greedy",
+  "generate": false
+ },
+ "response": {
+  "routed": [
+   {
+    "index": 0,
+    "speaker": "Doctor",
+    "text": "What has been going on with your hearing?",
+    "section": "S",
+    "probs": {
+     "S": 0.9799,
+     "O": 0.0043,
+     "A": 0.0107,
+     "P": 0.0052
+    }
+   },
+   {
+    "index": 1,
+    "speaker": "Patient",
+    "text": "Over the last six months it has gotten harder to hear out of my left ear.",
+    "section": "S",
+    "probs": {
+     "S": 0.9853,
+     "O": 0.0038,
+     "A": 0.0063,
+     "P": 0.0046
+    }
+   },
+   {
+    "index": 2,
+    "speaker": "Patient",
+    "text": "Sometimes I hear a ringing too.",
+    "section": "S",
+    "probs": {
+     "S": 0.9744,
+     "O": 0.0088,
+     "A": 0.0109,
+     "P": 0.0059
+    }
+   },
+   {
+    "index": 3,
+    "speaker": "Doctor",
+    "text": "Any ear pain or drainage?",
+    "section": "S",
+    "probs": {
+     "S": 0.8908,
+     "O": 0.0772,
+     "A": 0.0185,
+     "P": 0.0135
+    }
+   },
+   {
+    "index": 4,
+    "speaker": "Patient",
+    "text": "No pain and no drainage.",
+    "section": "S",
+    "probs": {
+     "S": 0.698,
+     "O": 0.0933,
+     "A": 0.186,
+     "P": 0.0228
+    }
+   },
+   {
+    "index": 5,
+    "speaker": "Doctor",
+    "text": "Both eardrums look intact and there is no fluid behind them.",
+    "section": "S",
+    "probs": {
+     "S": 0.5759,
+     "O": 0.1652,
+     "A": 0.2236,
+     "P": 0.0353
+    }
+   },
+   {
+    "index": 6,
+    "speaker": "Doctor",
+    "text": "I think this is gradual hearing loss on the left, and we need to measure it.",
+    "section": "S",
+    "probs": {
+     "S": 0.3875,
+     "O": 0.2534,
+     "A": 0.3087,
+     "P": 0.0503
+    }
+   },
+   {
+    "index": 7,
+    "speaker": "Doctor",
+    "text": "Please get an audiogram within one week.",
+    "section": "S",
+    "probs": {
+     "S": 0.4083,
+     "O": 0.2188,
+     "A": 0.3105,
+     "P": 0.0625
+    }
+   },
+   {
+    "index": 8,
+    "speaker": "Patient",
+    "text": "Okay.",
+    "section": "S",
+    "probs": {
+     "S": 0.5755,
+     "O": 0.0401,
+     "A": 0.333,
+     "P": 0.0513
+    }
+   },
+   {
+    "index": 9,
+    "speaker": "Doctor",
+    "text": "I am also referring you to audiology for a hearing aid evaluation within ten days.",
+    "section": "S",
+    "probs": {
+     "S": 0.7215,
+     "O": 0.0928,
+     "A": 0.0879,
+     "P": 0.0979
+    }
+   },
+   {
+    "index": 10,
+    "speaker": "Doctor",
+    "text": "Then come back in four weeks so we can review the audiogram together.",
+    "section": "S",
+    "probs": {
+     "S": 0.8354,
+     "O": 0.0358,
+     "A": 0.0627,
+     "P": 0.0661
+    }
+   },
+   {
+    "index": 11,
+    "speaker": "Patient",
+    "text": "That works for me.",
+    "section": "S",
+    "probs": {
+     "S": 0.842,
+     "O": 0.0198,
+     "A": 0.0965,
+     "P": 0.0417
+    }
+   },
+   {
+    "index": 12,
+    "speaker": "Doctor",
+    "text": "If you have sudden hearing loss, ear drainage, or dizziness, seek care right away.",
+    "section": "S",
+    "probs": {
+     "S": 0.8768,
+     "O": 0.0115,
+     "A": 0.0708,
+     "P": 0.0409
+    }
+   },
+   {
+    "index": 13,
+    "speaker": "Patient",
+    "text": "I will, thanks.",
+    "section": "S",
+    "probs": {
+     "S": 0.8639,
+     "O": 0.0143,
+     "A": 0.073,
+     "P": 0.0489
+    }
+   }
+  ],
+  "sections": {
+   "S": "What has been going on with your hearing? Over the last six months it has gotten harder to hear out of my left ear. Sometimes I hear a ringing too. Any ear pain or drainage? No pain and no drainage. Both eardrums look intact and there is no fluid behind them. I think this is gradual hearing loss on the left, and we need to measure it. Please get an audiogram within one week. Okay. I am also referring you to audiology for a hearing aid evaluation within ten days. Then come back in four weeks so we can review the audiogram together. That works for me. If you have sudden hearing loss, ear drainage, or dizziness, seek care right away. I will, thanks.",
+   "O": "",
+   "A": "",
+   "P": ""
+  },
+  "router": "greedy",
+  "settings": {
+   "alpha": null,
+   "mu": null
+  },
+  "timing_ms": 0.8
+ }
+}

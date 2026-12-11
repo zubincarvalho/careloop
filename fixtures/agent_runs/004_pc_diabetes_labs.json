@@ -1,0 +1,78 @@
+{
+ "transcript": "004_pc_diabetes_labs",
+ "transcript_key": "716f07d344b59412",
+ "source": "scripted",
+ "note": "Fixed tool sequence built from the expected items, not a recorded Claude run.",
+ "calls": [
+  {
+   "tool": "get_soap_draft",
+   "input": {
+    "router": "viterbi"
+   }
+  },
+  {
+   "tool": "extract_items",
+   "input": {
+    "items": [
+     {
+      "type": "medication",
+      "description": "metformin 500 mg twice daily with meals",
+      "due_in_days": 0,
+      "frequency": "twice daily",
+      "source_quote": "Start metformin 500 milligrams twice a day with meals.",
+      "source_line": 6
+     },
+     {
+      "type": "medication",
+      "description": "atorvastatin 20 mg nightly",
+      "due_in_days": 0,
+      "frequency": "nightly",
+      "source_quote": "Keep taking atorvastatin 20 milligrams every night.",
+      "source_line": 7
+     },
+     {
+      "type": "test",
+      "description": "repeat A1c",
+      "due_in_days": 90,
+      "frequency": null,
+      "source_quote": "We will repeat the A1c in three months.",
+      "source_line": 9
+     },
+     {
+      "type": "referral",
+      "description": "ophthalmology for dilated eye exam",
+      "due_in_days": 28,
+      "frequency": null,
+      "source_quote": "I am also referring you to ophthalmology for a dilated eye exam within four weeks.",
+      "source_line": 10
+     },
+     {
+      "type": "follow_up",
+      "description": "return visit",
+      "due_in_days": 90,
+      "frequency": null,
+      "source_quote": "Come back to see me in three months.",
+      "source_line": 11
+     }
+    ]
+   }
+  },
+  {
+   "tool": "verify_quotes",
+   "input": {}
+  },
+  {
+   "tool": "check_conflicts",
+   "input": {}
+  },
+  {
+   "tool": "rewrite_summary",
+   "input": {}
+  },
+  {
+   "tool": "propose_schedule",
+   "input": {}
+  }
+ ],
+ "final_text": "Drafted 5 items with quotes from the transcript."
+}

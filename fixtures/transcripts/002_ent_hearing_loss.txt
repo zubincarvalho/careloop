@@ -1,0 +1,14 @@
+Doctor: What has been going on with your hearing?
+Patient: Over the last six months it has gotten harder to hear out of my left ear.
+Patient: Sometimes I hear a ringing too.
+Doctor: Any ear pain or drainage?
+Patient: No pain and no drainage.
+Doctor: Both eardrums look intact and there is no fluid behind them.
+Doctor: I think this is gradual hearing loss on the left, and we need to measure it.
+Doctor: Please get an audiogram within one week.
+Patient: Okay.
+Doctor: I am also referring you to audiology for a hearing aid evaluation within ten days.
+Doctor: Then come back in four weeks so we can review the audiogram together.
+Patient: That works for me.
+Doctor: If you have sudden hearing loss, ear drainage, or dizziness, seek care right away.
+Patient: I will, thanks.

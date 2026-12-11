@@ -1,0 +1,7 @@
+[
+  {"type": "medication", "description": "fluticasone 2 sprays each nostril twice daily", "due_in_days": 0, "frequency": "twice daily"},
+  {"type": "medication", "description": "saline nasal rinse daily", "due_in_days": 0, "frequency": "daily"},
+  {"type": "test", "description": "CT sinus without contrast", "due_in_days": 14, "frequency": null},
+  {"type": "follow_up", "description": "return visit to review CT", "due_in_days": null, "frequency": null},
+  {"type": "warning_sign", "description": "fever over 102, vision changes, or severe headache", "due_in_days": null, "frequency": null}
+]

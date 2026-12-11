@@ -1,0 +1,77 @@
+{
+ "transcript": "005_edge_conflicting_instructions",
+ "transcript_key": "c8a8924194cda829",
+ "source": "scripted",
+ "note": "Fixed tool sequence built from the expected items, not a recorded Claude run.",
+ "calls": [
+  {
+   "tool": "get_soap_draft",
+   "input": {
+    "router": "viterbi"
+   }
+  },
+  {
+   "tool": "extract_items",
+   "input": {
+    "items": [
+     {
+      "type": "medication",
+      "description": "loratadine 10 mg daily",
+      "due_in_days": 0,
+      "frequency": "daily",
+      "source_quote": "Then skip the cetirizine and take loratadine 10 milligrams daily instead.",
+      "source_line": 5
+     },
+     {
+      "type": "medication",
+      "description": "fluticasone 1 spray each nostril daily",
+      "due_in_days": 0,
+      "frequency": "daily",
+      "source_quote": "Use fluticasone, one spray in each nostril daily.",
+      "source_line": 6
+     },
+     {
+      "type": "medication",
+      "description": "stop ibuprofen",
+      "due_in_days": 0,
+      "frequency": null,
+      "source_quote": "Actually, stop the ibuprofen for now since it can irritate your stomach with the other medicines.",
+      "source_line": 9
+     },
+     {
+      "type": "follow_up",
+      "description": "return visit if symptoms persist",
+      "due_in_days": 90,
+      "frequency": null,
+      "source_quote": "If you still have symptoms in three months, come back to see me.",
+      "source_line": 10
+     }
+    ]
+   }
+  },
+  {
+   "tool": "verify_quotes",
+   "input": {}
+  },
+  {
+   "tool": "check_conflicts",
+   "input": {}
+  },
+  {
+   "tool": "ask_staff",
+   "input": {
+    "question": "The doctor first said to keep taking ibuprofen, then said to stop it. Please confirm ibuprofen is stopped.",
+    "item_index": 2
+   }
+  },
+  {
+   "tool": "rewrite_summary",
+   "input": {}
+  },
+  {
+   "tool": "propose_schedule",
+   "input": {}
+  }
+ ],
+ "final_text": "Drafted 4 items with quotes from the transcript and left 1 question for staff."
+}

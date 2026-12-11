@@ -191,6 +191,20 @@ Write a Playwright test, `frontend/e2e/demo_flow.spec.ts`, that runs this flow, 
 
 Compile with pdflatex and check the PDF visually. Do the same for any later writeup Zubin asks for.
 
+## Integration: soapnote service and visit agent
+
+CareLoop also takes a visit conversation instead of a finished note. The pipeline is: synthetic transcript, then the soapnote service, then the visit agent, then a draft plan with an agent trace, then staff approval, then reminders as before.
+
+- **soapnote service.** It lives in the separate `~/soapnotegenerator` repo, Zubin's CS221 project. It routes each transcript line to S, O, A or P and can draft SOAP text with FLAN-T5. CareLoop reaches it over HTTP only, at `SOAPNOTE_URL`, default `http://localhost:8020`, and never imports its code or torch. The schema is in `docs/soapnote_api.md`. In that repo, only add files: never change `src/`, routing, evaluation, `results/` or saved metrics, because the CS221 report cites them.
+- **soap_client.** `backend/app/services/soap_client.py`. `SOAP_MODE=mock`, the default and what tests and CI use, returns saved responses from `fixtures/soap_responses/`. Those files were recorded once from the real service with `scripts/record_soap_responses.py`. `SOAP_MODE=real` calls the service. If the service is down, it falls back to a saved response for the same request and marks it `saved`.
+- **Visit agent.** `backend/app/services/agent.py` runs a Claude tool-use loop capped at 10 tool calls. The tools are plain functions in `agent_tools.py`: get_soap_draft, extract_items, verify_quotes, check_conflicts, score_readability, rewrite_summary, propose_schedule and ask_staff. Claude only picks the next tool and proposes items. The checks are code.
+  - Quotes are always verified before a draft is saved, even if the agent skips the step.
+  - Every tool call is saved to `AgentStep` and streamed at `GET /visits/{id}/events`.
+  - With `LLM_MODE=mock`, the agent replays `fixtures/agent_runs/`. A file with `"source": "scripted"` is a fixed sequence built from the expected items, not Claude output. Replace it with `scripts/record_agent_run.py --real` once an API key is available.
+- **The agent only drafts.** Plans it writes stay `draft`. Its questions go to `StaffQuestion`, and approval is refused until every question is answered. The approval guard test still applies.
+- **LLM callers.** The visit agent and reply triage call Claude, alongside extraction and summary. None of them writes SMS text. Every outbound message is still a fixed template, plus text from the approved plan.
+- **Transcripts.** `fixtures/transcripts/NNN_slug.txt` uses `Doctor:` and `Patient:` lines. Each has a `NNN_slug.expected.json` in the same format as `fixtures/expected/`.
+
 ## Writing style for docs
 
 Concise and direct. No em dashes. Avoid parentheses in prose. No filler. Undergraduate-natural tone.

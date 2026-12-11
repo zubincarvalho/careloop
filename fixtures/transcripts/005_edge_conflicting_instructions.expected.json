@@ -1,0 +1,6 @@
+[
+  {"type": "medication", "description": "loratadine 10 mg daily", "due_in_days": 0, "frequency": "daily"},
+  {"type": "medication", "description": "fluticasone 1 spray each nostril daily", "due_in_days": 0, "frequency": "daily"},
+  {"type": "medication", "description": "stop ibuprofen", "due_in_days": 0, "frequency": null},
+  {"type": "follow_up", "description": "return visit if symptoms persist", "due_in_days": 90, "frequency": null}
+]

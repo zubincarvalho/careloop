@@ -245,3 +245,33 @@
 
 - Drafted the reflection in `alpha_release.tex` from this log, at Zubin's request, and removed the red marker. "Planning and specs" and "Turning feedback into guardrails" are kept word for word. "Tools used", "Building the alpha" and "Takeaways" are rewritten to cover the build. They use only facts from this log: the guard mutation check, logged judgment calls like the welcome text, the three bugs the e2e run found, and real mode still untested.
 - The PDF is still 2 pages, checked visually.
+
+## 2026-12-10 · Visit agent, phases 1 and 2: soapnote service and agent loop
+
+- Zubin asked to combine CareLoop with the CS221 SOAP note generator: a visit transcript goes through the soapnote service and a Claude visit agent to a draft plan, then staff approval as before. Backlog tasks CL-30 to CL-40 were added under a new "Visit agent" milestone. Beta stays on hold.
+- **CL-30, soapnotegenerator repo, commit "service: ...".** Added `service/app.py`, a FastAPI app with `GET /health` and `POST /v1/soap`. It reuses `example_probs`, `route` and `assemble_sections` with the tuned `CONFIG` values, α 0.5 and μ 2.0, and loads the models once at startup. With `generate: false`, FLAN-T5 is skipped and `sections` holds the routed text.
+  - Added 14 stub-model tests, a `Makefile` with `make serve` on port 8020, `service/requirements.txt` pinning fastapi 0.166.0 and uvicorn 0.56.0, and `docs/API.md`.
+  - Only new files. Nothing in `src/`, `results/`, `requirements.txt`, TASKS.md or DEVLOG.md changed. pytest: 111 passed.
+- **CL-31.** `backend/app/services/soap_client.py` reaches the service over HTTP only. `scripts/record_soap_responses.py` called the real service once per transcript: Viterbi with generation, plus routing only for Viterbi, greedy and vote. That saved 20 responses in `fixtures/soap_responses/`. Mock mode returns these, matched by a hash of the request. In real mode, a service failure falls back to a saved response marked `saved`.
+- What the real router did on the 5 transcripts, from those recordings:
+  - Viterbi split sinusitis into S for lines 0 to 7 and P for lines 8 to 15. It put diabetes all in A and the other three all in S.
+  - Greedy put 2 sinusitis lines in P and 1 diabetes line in A, and everything else in S.
+  - This matches the CS221 finding that routing is S-dominated.
+  - FLAN-T5's sinusitis S section invented "a 74-year-old male". So the agent extracts only from transcript quotes, and the SOAP draft is for staff reference only.
+- **CL-32.** `agent.py` runs a manual Claude tool loop, capped at 10 tool calls. The eight tools in `agent_tools.py` are plain functions.
+  - `check_conflicts` is rule based: a drug started then stopped in the doctor's lines, duplicate drugs, missing dates and missing frequencies.
+  - `rewrite_summary` reuses the summary service on item fields only, with up to 3 tries.
+  - `propose_schedule` previews the reminder templates through the new `reminders.preview_schedule` and saves nothing.
+  - Each call is saved to `AgentStep` as `running`, then updated with its status, summaries and duration. `GET /visits/{id}/events` streams the steps as server-sent events.
+  - If the agent skips `verify_quotes`, the loop runs it anyway before saving.
+  - The plan stays draft. Questions from `ask_staff` go to the new `StaffQuestion` table, and `approve_plan` now refuses while any question is unanswered. This only adds a check; the approval guard tests are unchanged and pass.
+- **Mock replay is scripted, not recorded.** There is no `ANTHROPIC_API_KEY` on this machine, so no real Claude run exists yet. `scripts/record_agent_run.py --scripted` builds each file in `fixtures/agent_runs/` from the expected items, labeled `"source": "scripted"`. `--real` records real runs once a key is set. That is CL-40.
+- **CL-36, started.** There are 5 synthetic transcripts in `fixtures/transcripts/` with `.expected.json` files: sinusitis with an undated follow-up, hearing loss, post-op tonsillectomy, diabetes labs, and conflicting instructions about cetirizine and ibuprofen.
+- I ran the agent end to end on sinusitis with the live soapnote service, mock LLM and a scratch database:
+  - The trace had 7 steps, and get_soap_draft took 4740 ms with FLAN-T5. All 5 quotes verified.
+  - check_conflicts flagged the undated follow-up, and ask_staff left a question.
+  - The summary reached grade 4.7 on the first try, and 16 reminders were previewed. The plan stayed draft.
+- Checks:
+  - `make test`: 107 passed, 39 of them new.
+  - `make lint` is clean, `make phi-scan` passed on 189 files, and `make eval` in mock mode passed with 1.00 and 1.00.
+  - `make e2e`: the alpha flow passed. I stopped the dev demo on 3010 first, because Next refuses a second dev server in the same folder.

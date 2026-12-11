@@ -1,0 +1,16 @@
+Doctor: Hi, what brings you in today?
+Patient: My nose has been stuffy for about four months and my face feels full of pressure.
+Doctor: Have you had any fever or changes in your vision?
+Patient: No, nothing like that.
+Doctor: Your nasal lining is swollen and there is thick drainage on both sides.
+Doctor: This looks like chronic sinusitis.
+Doctor: Start fluticasone, two sprays in each nostril twice a day.
+Patient: Okay, twice a day.
+Doctor: Also do a saline rinse once a day.
+Doctor: I am ordering a CT scan of your sinuses without contrast, please get it done within two weeks.
+Patient: Sure, I can do that.
+Doctor: Come back after the scan so we can go over the results.
+Patient: How soon after?
+Doctor: The front desk will sort out the timing with you.
+Doctor: If you get a fever over 102, any vision changes, or a severe headache, go to the emergency room.
+Patient: Got it, thank you.

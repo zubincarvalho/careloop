@@ -6,13 +6,14 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.db import get_db
-from app.models import CarePlan, Reminder
+from app.models import CarePlan, Reminder, StaffQuestion, Visit
 from app.schemas import (
     ApproveIn,
     ApproveOut,
     ItemOut,
     PatientOut,
     PlanOut,
+    QuestionOut,
     ReminderOut,
     SummaryOut,
 )
@@ -37,6 +38,9 @@ def plan_out(db: Session, plan: CarePlan) -> PlanOut:
         .where(Reminder.item_id.in_([i.id for i in plan.items]))
         .order_by(Reminder.send_at, Reminder.id)
     ).all()
+    questions = db.scalars(
+        select(StaffQuestion).where(StaffQuestion.plan_id == plan.id).order_by(StaffQuestion.id)
+    ).all()
     return PlanOut(
         id=plan.id,
         status=plan.status,
@@ -51,6 +55,8 @@ def plan_out(db: Session, plan: CarePlan) -> PlanOut:
         patient_token=plan.patient_token,
         items=[ItemOut.model_validate(i) for i in plan.items],
         reminders=[ReminderOut.model_validate(r) for r in reminders],
+        questions=[QuestionOut.model_validate(q) for q in questions],
+        visit_id=db.scalar(select(Visit.id).where(Visit.plan_id == plan.id)),
     )
 
 

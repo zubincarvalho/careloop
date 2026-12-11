@@ -1,0 +1,12 @@
+Doctor: How have the first three days been since your tonsillectomy?
+Patient: My throat is sore but I am eating soft foods okay.
+Doctor: Is the pain under control?
+Patient: Mostly, it gets worse at night.
+Doctor: The surgical site is healing well and there is no bleeding.
+Doctor: Recovery is on track.
+Doctor: Take acetaminophen 500 milligrams every six hours as needed for pain.
+Doctor: Also take ibuprofen 400 milligrams every eight hours with food for five days.
+Patient: With food, okay.
+Doctor: I want to see you for a post-op visit in two weeks.
+Doctor: Call us or go to the emergency room for bleeding from the mouth or throat, fever over 101.5, or if you are unable to drink fluids.
+Patient: Understood.

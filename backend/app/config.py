@@ -19,6 +19,15 @@ class Settings(BaseSettings):
     clinic_phone: str = "+15550100100"
     staff_user: str = "staff-demo"
     fixtures_dir: Path = REPO_ROOT / "fixtures"
+    # soapnote service: a separate repo, reached over HTTP only.
+    # mock replays fixtures/soap_responses/.
+    soap_mode: str = "mock"
+    soapnote_url: str = "http://localhost:8020"
+    soap_generate: bool = True  # ask the service for FLAN-T5 section text
+    soap_timeout_s: float = 60.0
+    # Visit agent. In mock LLM mode it replays fixtures/agent_runs/ with this pause per step.
+    agent_max_steps: int = 10
+    agent_replay_delay: float = 0.6
 
 
 settings = Settings()

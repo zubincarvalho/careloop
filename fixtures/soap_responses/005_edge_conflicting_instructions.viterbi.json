@@ -1,0 +1,217 @@
+{
+ "key": "9c60cbc84c25d011",
+ "request": {
+  "utterances": [
+   {
+    "speaker": "Doctor",
+    "text": "Your sneezing and itchy eyes sound like seasonal allergies."
+   },
+   {
+    "speaker": "Patient",
+    "text": "It happens every spring."
+   },
+   {
+    "speaker": "Doctor",
+    "text": "Your nasal lining is pale and swollen, which fits allergies."
+   },
+   {
+    "speaker": "Doctor",
+    "text": "Start cetirizine 10 milligrams daily."
+   },
+   {
+    "speaker": "Patient",
+    "text": "Cetirizine made me really drowsy the last time I took it."
+   },
+   {
+    "speaker": "Doctor",
+    "text": "Then skip the cetirizine and take loratadine 10 milligrams daily instead."
+   },
+   {
+    "speaker": "Doctor",
+    "text": "Use fluticasone, one spray in each nostril daily."
+   },
+   {
+    "speaker": "Patient",
+    "text": "Should I keep the ibuprofen I take for headaches?"
+   },
+   {
+    "speaker": "Doctor",
+    "text": "Yes, keep taking it as needed."
+   },
+   {
+    "speaker": "Doctor",
+    "text": "Actually, stop the ibuprofen for now since it can irritate your stomach with the other medicines."
+   },
+   {
+    "speaker": "Doctor",
+    "text": "If you still have symptoms in three months, come back to see me."
+   },
+   {
+    "speaker": "Patient",
+    "text": "Okay, thank you."
+   }
+  ],
+  "router": "viterbi",
+  "generate": false
+ },
+ "response": {
+  "routed": [
+   {
+    "index": 0,
+    "speaker": "Doctor",
+    "text": "Your sneezing and itchy eyes sound like seasonal allergies.",
+    "section": "S",
+    "probs": {
+     "S": 0.9056,
+     "O": 0.031,
+     "A": 0.0456,
+     "P": 0.0178
+    }
+   },
+   {
+    "index": 1,
+    "speaker": "Patient",
+    "text": "It happens every spring.",
+    "section": "S",
+    "probs": {
+     "S": 0.908,
+     "O": 0.0278,
+     "A": 0.0493,
+     "P": 0.0149
+    }
+   },
+   {
+    "index": 2,
+    "speaker": "Doctor",
+    "text": "Your nasal lining is pale and swollen, which fits allergies.",
+    "section": "S",
+    "probs": {
+     "S": 0.95,
+     "O": 0.016,
+     "A": 0.0273,
+     "P": 0.0067
+    }
+   },
+   {
+    "index": 3,
+    "speaker": "Doctor",
+    "text": "Start cetirizine 10 milligrams daily.",
+    "section": "S",
+    "probs": {
+     "S": 0.9534,
+     "O": 0.0144,
+     "A": 0.025,
+     "P": 0.0072
+    }
+   },
+   {
+    "index": 4,
+    "speaker": "Patient",
+    "text": "Cetirizine made me really drowsy the last time I took it.",
+    "section": "S",
+    "probs": {
+     "S": 0.9472,
+     "O": 0.016,
+     "A": 0.0292,
+     "P": 0.0075
+    }
+   },
+   {
+    "index": 5,
+    "speaker": "Doctor",
+    "text": "Then skip the cetirizine and take loratadine 10 milligrams daily instead.",
+    "section": "S",
+    "probs": {
+     "S": 0.9489,
+     "O": 0.0131,
+     "A": 0.0308,
+     "P": 0.0071
+    }
+   },
+   {
+    "index": 6,
+    "speaker": "Doctor",
+    "text": "Use fluticasone, one spray in each nostril daily.",
+    "section": "S",
+    "probs": {
+     "S": 0.936,
+     "O": 0.0106,
+     "A": 0.0435,
+     "P": 0.01
+    }
+   },
+   {
+    "index": 7,
+    "speaker": "Patient",
+    "text": "Should I keep the ibuprofen I take for headaches?",
+    "section": "S",
+    "probs": {
+     "S": 0.8581,
+     "O": 0.0149,
+     "A": 0.1029,
+     "P": 0.0241
+    }
+   },
+   {
+    "index": 8,
+    "speaker": "Doctor",
+    "text": "Yes, keep taking it as needed.",
+    "section": "S",
+    "probs": {
+     "S": 0.895,
+     "O": 0.0067,
+     "A": 0.0684,
+     "P": 0.0299
+    }
+   },
+   {
+    "index": 9,
+    "speaker": "Doctor",
+    "text": "Actually, stop the ibuprofen for now since it can irritate your stomach with the other medicines.",
+    "section": "S",
+    "probs": {
+     "S": 0.9008,
+     "O": 0.0131,
+     "A": 0.0461,
+     "P": 0.0401
+    }
+   },
+   {
+    "index": 10,
+    "speaker": "Doctor",
+    "text": "If you still have symptoms in three months, come back to see me.",
+    "section": "S",
+    "probs": {
+     "S": 0.8742,
+     "O": 0.0167,
+     "A": 0.0522,
+     "P": 0.0569
+    }
+   },
+   {
+    "index": 11,
+    "speaker": "Patient",
+    "text": "Okay, thank you.",
+    "section": "S",
+    "probs": {
+     "S": 0.8987,
+     "O": 0.02,
+     "A": 0.0318,
+     "P": 0.0495
+    }
+   }
+  ],
+  "sections": {
+   "S": "Your sneezing and itchy eyes sound like seasonal allergies. It happens every spring. Your nasal lining is pale and swollen, which fits allergies. Start cetirizine 10 milligrams daily. Cetirizine made me really drowsy the last time I took it. Then skip the cetirizine and take loratadine 10 milligrams daily instead. Use fluticasone, one spray in each nostril daily. Should I keep the ibuprofen I take for headaches? Yes, keep taking it as needed. Actually, stop the ibuprofen for now since it can irritate your stomach with the other medicines. If you still have symptoms in three months, come back to see me. Okay, thank you.",
+   "O": "",
+   "A": "",
+   "P": ""
+  },
+  "router": "viterbi",
+  "settings": {
+   "alpha": 0.5,
+   "mu": 2.0
+  },
+  "timing_ms": 1.2
+ }
+}

@@ -1,0 +1,233 @@
+{
+ "key": "39a33a678e41df2b",
+ "request": {
+  "utterances": [
+   {
+    "speaker": "Doctor",
+    "text": "I have your lab results from last week."
+   },
+   {
+    "speaker": "Patient",
+    "text": "How did they look?"
+   },
+   {
+    "speaker": "Doctor",
+    "text": "Your A1c is 8.4, up from 7.6 at your last visit."
+   },
+   {
+    "speaker": "Patient",
+    "text": "I have not been as careful with what I eat."
+   },
+   {
+    "speaker": "Doctor",
+    "text": "Your blood pressure today is 128 over 80 and your feet look healthy."
+   },
+   {
+    "speaker": "Doctor",
+    "text": "Your diabetes is not as well controlled as we want."
+   },
+   {
+    "speaker": "Doctor",
+    "text": "Start metformin 500 milligrams twice a day with meals."
+   },
+   {
+    "speaker": "Doctor",
+    "text": "Keep taking atorvastatin 20 milligrams every night."
+   },
+   {
+    "speaker": "Patient",
+    "text": "Okay, I can do that."
+   },
+   {
+    "speaker": "Doctor",
+    "text": "We will repeat the A1c in three months."
+   },
+   {
+    "speaker": "Doctor",
+    "text": "I am also referring you to ophthalmology for a dilated eye exam within four weeks."
+   },
+   {
+    "speaker": "Doctor",
+    "text": "Come back to see me in three months."
+   },
+   {
+    "speaker": "Patient",
+    "text": "Sounds good."
+   }
+  ],
+  "router": "vote",
+  "generate": false
+ },
+ "response": {
+  "routed": [
+   {
+    "index": 0,
+    "speaker": "Doctor",
+    "text": "I have your lab results from last week.",
+    "section": "A",
+    "probs": {
+     "S": 0.6052,
+     "O": 0.0688,
+     "A": 0.2611,
+     "P": 0.0648
+    }
+   },
+   {
+    "index": 1,
+    "speaker": "Patient",
+    "text": "How did they look?",
+    "section": "A",
+    "probs": {
+     "S": 0.5616,
+     "O": 0.0531,
+     "A": 0.3139,
+     "P": 0.0713
+    }
+   },
+   {
+    "index": 2,
+    "speaker": "Doctor",
+    "text": "Your A1c is 8.4, up from 7.6 at your last visit.",
+    "section": "A",
+    "probs": {
+     "S": 0.4518,
+     "O": 0.0964,
+     "A": 0.4047,
+     "P": 0.0471
+    }
+   },
+   {
+    "index": 3,
+    "speaker": "Patient",
+    "text": "I have not been as careful with what I eat.",
+    "section": "A",
+    "probs": {
+     "S": 0.424,
+     "O": 0.1139,
+     "A": 0.4177,
+     "P": 0.0444
+    }
+   },
+   {
+    "index": 4,
+    "speaker": "Doctor",
+    "text": "Your blood pressure today is 128 over 80 and your feet look healthy.",
+    "section": "A",
+    "probs": {
+     "S": 0.3483,
+     "O": 0.112,
+     "A": 0.5115,
+     "P": 0.0282
+    }
+   },
+   {
+    "index": 5,
+    "speaker": "Doctor",
+    "text": "Your diabetes is not as well controlled as we want.",
+    "section": "A",
+    "probs": {
+     "S": 0.4783,
+     "O": 0.0877,
+     "A": 0.4096,
+     "P": 0.0245
+    }
+   },
+   {
+    "index": 6,
+    "speaker": "Doctor",
+    "text": "Start metformin 500 milligrams twice a day with meals.",
+    "section": "A",
+    "probs": {
+     "S": 0.4443,
+     "O": 0.1954,
+     "A": 0.3317,
+     "P": 0.0287
+    }
+   },
+   {
+    "index": 7,
+    "speaker": "Doctor",
+    "text": "Keep taking atorvastatin 20 milligrams every night.",
+    "section": "A",
+    "probs": {
+     "S": 0.5277,
+     "O": 0.0671,
+     "A": 0.3589,
+     "P": 0.0462
+    }
+   },
+   {
+    "index": 8,
+    "speaker": "Patient",
+    "text": "Okay, I can do that.",
+    "section": "A",
+    "probs": {
+     "S": 0.6833,
+     "O": 0.0876,
+     "A": 0.1884,
+     "P": 0.0408
+    }
+   },
+   {
+    "index": 9,
+    "speaker": "Doctor",
+    "text": "We will repeat the A1c in three months.",
+    "section": "A",
+    "probs": {
+     "S": 0.7228,
+     "O": 0.0797,
+     "A": 0.145,
+     "P": 0.0525
+    }
+   },
+   {
+    "index": 10,
+    "speaker": "Doctor",
+    "text": "I am also referring you to ophthalmology for a dilated eye exam within four weeks.",
+    "section": "A",
+    "probs": {
+     "S": 0.5793,
+     "O": 0.1555,
+     "A": 0.1833,
+     "P": 0.0819
+    }
+   },
+   {
+    "index": 11,
+    "speaker": "Doctor",
+    "text": "Come back to see me in three months.",
+    "section": "A",
+    "probs": {
+     "S": 0.6131,
+     "O": 0.1005,
+     "A": 0.2235,
+     "P": 0.0629
+    }
+   },
+   {
+    "index": 12,
+    "speaker": "Patient",
+    "text": "Sounds good.",
+    "section": "A",
+    "probs": {
+     "S": 0.74,
+     "O": 0.1271,
+     "A": 0.0889,
+     "P": 0.044
+    }
+   }
+  ],
+  "sections": {
+   "S": "",
+   "O": "",
+   "A": "I have your lab results from last week. How did they look? Your A1c is 8.4, up from 7.6 at your last visit. I have not been as careful with what I eat. Your blood pressure today is 128 over 80 and your feet look healthy. Your diabetes is not as well controlled as we want. Start metformin 500 milligrams twice a day with meals. Keep taking atorvastatin 20 milligrams every night. Okay, I can do that. We will repeat the A1c in three months. I am also referring you to ophthalmology for a dilated eye exam within four weeks. Come back to see me in three months. Sounds good.",
+   "P": ""
+  },
+  "router": "vote",
+  "settings": {
+   "alpha": 0.5,
+   "mu": null
+  },
+  "timing_ms": 0.5
+ }
+}

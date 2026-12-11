@@ -1,0 +1,13 @@
+Doctor: I have your lab results from last week.
+Patient: How did they look?
+Doctor: Your A1c is 8.4, up from 7.6 at your last visit.
+Patient: I have not been as careful with what I eat.
+Doctor: Your blood pressure today is 128 over 80 and your feet look healthy.
+Doctor: Your diabetes is not as well controlled as we want.
+Doctor: Start metformin 500 milligrams twice a day with meals.
+Doctor: Keep taking atorvastatin 20 milligrams every night.
+Patient: Okay, I can do that.
+Doctor: We will repeat the A1c in three months.
+Doctor: I am also referring you to ophthalmology for a dilated eye exam within four weeks.
+Doctor: Come back to see me in three months.
+Patient: Sounds good.

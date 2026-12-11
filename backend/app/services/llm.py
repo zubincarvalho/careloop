@@ -1,7 +1,8 @@
 """Anthropic client wrapper with real and mock modes.
 
 `real` calls Claude. `mock` replays fixtures/expected/ so tests and CI run offline and free.
-Only the extraction and summary services call this module.
+Callers: the extraction and summary services, the visit agent loop and reply triage.
+None of them writes SMS text; outbound messages stay templated.
 """
 
 import hashlib
@@ -96,6 +97,11 @@ def _create(**kwargs):
     if response.stop_reason == "refusal":
         raise LLMError("model declined the request")
     return response
+
+
+def create_message(**kwargs):
+    """One agent-loop turn: adaptive thinking, tools passed by the caller."""
+    return _create(thinking={"type": "adaptive"}, **kwargs)
 
 
 def _real_extract(note_text: str) -> list[ExtractedItem]:

@@ -6,6 +6,8 @@ import tempfile
 _tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
 os.environ["DATABASE_URL"] = f"sqlite:///{_tmp.name}"
 os.environ["LLM_MODE"] = "mock"
+os.environ["SOAP_MODE"] = "mock"
+os.environ["AGENT_REPLAY_DELAY"] = "0"
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402

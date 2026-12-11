@@ -1,0 +1,70 @@
+{
+ "transcript": "002_ent_hearing_loss",
+ "transcript_key": "7e4905566d06469b",
+ "source": "scripted",
+ "note": "Fixed tool sequence built from the expected items, not a recorded Claude run.",
+ "calls": [
+  {
+   "tool": "get_soap_draft",
+   "input": {
+    "router": "viterbi"
+   }
+  },
+  {
+   "tool": "extract_items",
+   "input": {
+    "items": [
+     {
+      "type": "test",
+      "description": "audiogram",
+      "due_in_days": 7,
+      "frequency": null,
+      "source_quote": "Please get an audiogram within one week.",
+      "source_line": 7
+     },
+     {
+      "type": "referral",
+      "description": "audiology referral for hearing aid evaluation",
+      "due_in_days": 10,
+      "frequency": null,
+      "source_quote": "I am also referring you to audiology for a hearing aid evaluation within ten days.",
+      "source_line": 9
+     },
+     {
+      "type": "follow_up",
+      "description": "return visit to review audiogram",
+      "due_in_days": 28,
+      "frequency": null,
+      "source_quote": "Then come back in four weeks so we can review the audiogram together.",
+      "source_line": 10
+     },
+     {
+      "type": "warning_sign",
+      "description": "sudden hearing loss, ear drainage, or dizziness",
+      "due_in_days": null,
+      "frequency": null,
+      "source_quote": "If you have sudden hearing loss, ear drainage, or dizziness, seek care right away.",
+      "source_line": 12
+     }
+    ]
+   }
+  },
+  {
+   "tool": "verify_quotes",
+   "input": {}
+  },
+  {
+   "tool": "check_conflicts",
+   "input": {}
+  },
+  {
+   "tool": "rewrite_summary",
+   "input": {}
+  },
+  {
+   "tool": "propose_schedule",
+   "input": {}
+  }
+ ],
+ "final_text": "Drafted 4 items with quotes from the transcript."
+}

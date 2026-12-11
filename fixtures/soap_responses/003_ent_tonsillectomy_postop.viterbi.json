@@ -1,0 +1,217 @@
+{
+ "key": "ea4f4973bf5a78ed",
+ "request": {
+  "utterances": [
+   {
+    "speaker": "Doctor",
+    "text": "How have the first three days been since your tonsillectomy?"
+   },
+   {
+    "speaker": "Patient",
+    "text": "My throat is sore but I am eating soft foods okay."
+   },
+   {
+    "speaker": "Doctor",
+    "text": "Is the pain under control?"
+   },
+   {
+    "speaker": "Patient",
+    "text": "Mostly, it gets worse at night."
+   },
+   {
+    "speaker": "Doctor",
+    "text": "The surgical site is healing well and there is no bleeding."
+   },
+   {
+    "speaker": "Doctor",
+    "text": "Recovery is on track."
+   },
+   {
+    "speaker": "Doctor",
+    "text": "Take acetaminophen 500 milligrams every six hours as needed for pain."
+   },
+   {
+    "speaker": "Doctor",
+    "text": "Also take ibuprofen 400 milligrams every eight hours with food for five days."
+   },
+   {
+    "speaker": "Patient",
+    "text": "With food, okay."
+   },
+   {
+    "speaker": "Doctor",
+    "text": "I want to see you for a post-op visit in two weeks."
+   },
+   {
+    "speaker": "Doctor",
+    "text": "Call us or go to the emergency room for bleeding from the mouth or throat, fever over 101.5, or if you are unable to drink fluids."
+   },
+   {
+    "speaker": "Patient",
+    "text": "Understood."
+   }
+  ],
+  "router": "viterbi",
+  "generate": false
+ },
+ "response": {
+  "routed": [
+   {
+    "index": 0,
+    "speaker": "Doctor",
+    "text": "How have the first three days been since your tonsillectomy?",
+    "section": "S",
+    "probs": {
+     "S": 0.8823,
+     "O": 0.0106,
+     "A": 0.0245,
+     "P": 0.0827
+    }
+   },
+   {
+    "index": 1,
+    "speaker": "Patient",
+    "text": "My throat is sore but I am eating soft foods okay.",
+    "section": "S",
+    "probs": {
+     "S": 0.9442,
+     "O": 0.0061,
+     "A": 0.0118,
+     "P": 0.0379
+    }
+   },
+   {
+    "index": 2,
+    "speaker": "Doctor",
+    "text": "Is the pain under control?",
+    "section": "S",
+    "probs": {
+     "S": 0.9072,
+     "O": 0.0183,
+     "A": 0.0207,
+     "P": 0.0539
+    }
+   },
+   {
+    "index": 3,
+    "speaker": "Patient",
+    "text": "Mostly, it gets worse at night.",
+    "section": "S",
+    "probs": {
+     "S": 0.8987,
+     "O": 0.0285,
+     "A": 0.0341,
+     "P": 0.0387
+    }
+   },
+   {
+    "index": 4,
+    "speaker": "Doctor",
+    "text": "The surgical site is healing well and there is no bleeding.",
+    "section": "S",
+    "probs": {
+     "S": 0.9263,
+     "O": 0.022,
+     "A": 0.0288,
+     "P": 0.0229
+    }
+   },
+   {
+    "index": 5,
+    "speaker": "Doctor",
+    "text": "Recovery is on track.",
+    "section": "S",
+    "probs": {
+     "S": 0.9212,
+     "O": 0.0352,
+     "A": 0.0252,
+     "P": 0.0183
+    }
+   },
+   {
+    "index": 6,
+    "speaker": "Doctor",
+    "text": "Take acetaminophen 500 milligrams every six hours as needed for pain.",
+    "section": "S",
+    "probs": {
+     "S": 0.85,
+     "O": 0.063,
+     "A": 0.0495,
+     "P": 0.0375
+    }
+   },
+   {
+    "index": 7,
+    "speaker": "Doctor",
+    "text": "Also take ibuprofen 400 milligrams every eight hours with food for five days.",
+    "section": "S",
+    "probs": {
+     "S": 0.843,
+     "O": 0.0502,
+     "A": 0.0573,
+     "P": 0.0494
+    }
+   },
+   {
+    "index": 8,
+    "speaker": "Patient",
+    "text": "With food, okay.",
+    "section": "S",
+    "probs": {
+     "S": 0.7974,
+     "O": 0.0354,
+     "A": 0.0737,
+     "P": 0.0935
+    }
+   },
+   {
+    "index": 9,
+    "speaker": "Doctor",
+    "text": "I want to see you for a post-op visit in two weeks.",
+    "section": "S",
+    "probs": {
+     "S": 0.6492,
+     "O": 0.0487,
+     "A": 0.1132,
+     "P": 0.189
+    }
+   },
+   {
+    "index": 10,
+    "speaker": "Doctor",
+    "text": "Call us or go to the emergency room for bleeding from the mouth or throat, fever over 101.5, or if you are unable to drink fluids.",
+    "section": "S",
+    "probs": {
+     "S": 0.5644,
+     "O": 0.0475,
+     "A": 0.16,
+     "P": 0.2281
+    }
+   },
+   {
+    "index": 11,
+    "speaker": "Patient",
+    "text": "Understood.",
+    "section": "S",
+    "probs": {
+     "S": 0.653,
+     "O": 0.0374,
+     "A": 0.1586,
+     "P": 0.151
+    }
+   }
+  ],
+  "sections": {
+   "S": "How have the first three days been since your tonsillectomy? My throat is sore but I am eating soft foods okay. Is the pain under control? Mostly, it gets worse at night. The surgical site is healing well and there is no bleeding. Recovery is on track. Take acetaminophen 500 milligrams every six hours as needed for pain. Also take ibuprofen 400 milligrams every eight hours with food for five days. With food, okay. I want to see you for a post-op visit in two weeks. Call us or go to the emergency room for bleeding from the mouth or throat, fever over 101.5, or if you are unable to drink fluids. Understood.",
+   "O": "",
+   "A": "",
+   "P": ""
+  },
+  "router": "viterbi",
+  "settings": {
+   "alpha": 0.5,
+   "mu": 2.0
+  },
+  "timing_ms": 1.2
+ }
+}
