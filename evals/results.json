@@ -1,7 +1,7 @@
 {
   "mode": "mock",
   "model": null,
-  "run_at": "2026-12-11T02:41:00+00:00",
+  "run_at": "2026-12-11T02:59:15+00:00",
   "fixtures": 12,
   "recall": 1.0,
   "precision": 1.0,

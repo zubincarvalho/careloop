@@ -35,6 +35,8 @@ jobs:
         run: make phi-scan
       - name: Extraction eval (mock mode harness check)
         run: make eval
+      - name: Transcript eval (mock mode harness check)
+        run: make eval-transcripts
 
   e2e:
     name: alpha demo flow (Playwright)
@@ -56,6 +58,8 @@ jobs:
       - run: cd frontend && npm ci && npx playwright install --with-deps chromium
       - name: Demo flow
         run: make e2e
+      - name: Visit agent flow
+        run: make e2e-visit
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

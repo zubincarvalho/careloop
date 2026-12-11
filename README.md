@@ -10,10 +10,10 @@ Needs Python 3.12 with `uv`, and Node 20 or newer.
 cp .env.example .env      # add ANTHROPIC_API_KEY and set LLM_MODE=real to use Claude
 make setup                # backend and frontend deps, Playwright browser, git hooks
 make seed                 # reset the SQLite db and load 3 demo patients
-make dev                  # backend on :8000, frontend on :3000
+make dev                  # soapnote on :8020, backend on :8010, frontend on :3010
 ```
 
-If port 8000 or 3000 is taken, run `make dev BACKEND_PORT=8010 FRONTEND_PORT=3010`.
+Ports can be changed, for example `make dev BACKEND_PORT=8011 FRONTEND_PORT=3011`. The visit demo is at `/visits/new`; see `docs/DEMO.md`.
 
 ## Commands
 

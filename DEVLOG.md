@@ -299,3 +299,16 @@
 - **CL-37.** `frontend/e2e/visit_flow.spec.ts` passes. It replays the visit and the agent finishes with 7 steps. Staff answer the question, which enables approval. The clock advances 2 days, and the CT reminder appears on the phone. Then "I have a fever" gives the fixed reply and a red alert on the dashboard.
 - The screenshots showed the trace card overflowing the page and the wrong nav item highlighted on agent plans. Both are fixed. The ask_staff step now reports "question 1 saved for staff about ..." instead of repeating the question.
 - Checks: `make lint` clean, `make test` 124 passed, `make phi-scan` passed on 204 files, alpha `make e2e` passed, and the visit flow e2e passed.
+
+## 2026-12-10 · Visit agent, phases 4 and 5: transcript eval, three-service dev, demo kit
+
+- **CL-36.** `evals/run_transcript_eval.py` runs the visit agent on each of the 5 transcripts, using a throwaway SQLite file. It scores the drafted items with the same matching rule and targets as `run_eval.py`. `make eval-transcripts` runs it, and CI runs it in mock mode.
+  - Mock mode run on 2026-12-10, with replay agent and saved soapnote responses: recall 1.00 and precision 1.00 on 22 items. 2 questions were raised, on sinusitis and the conflicting-instructions transcript, and every plan stayed draft.
+  - This is a harness check only, because the scripted replays were built from the expected items.
+  - Real mode: **pending**. No API key on this machine. Run `LLM_MODE=real make eval-transcripts` and log the numbers here. That is CL-40.
+  - Added a test that the harness passes in mock mode and leaves every plan as a draft. `make test`: 125 passed.
+- **CL-38.** `make dev` now starts soapnote from `SOAPNOTE_DIR`, default `~/soapnotegenerator`, on 8020. It starts the API on 8010 with `SOAP_MODE=real` and the app on 3010. Then `make health` waits for each `/health`, and for soapnote it also requires `"ok":true`, because that service answers 200 while models load. Checked: all three printed ok.
+  - The default ports moved from 8000/3000 to 8010/3010. Port 8000 is used by another process on this machine. README and `.env.example` are updated.
+  - New targets: `soapnote`, `health`, `eval-transcripts`, `e2e-visit`, `soap-record`. CI also runs the visit e2e test.
+- **CL-39.** `docs/DEMO.md` has a 3-minute click-by-click script with lines to say, and a fallback table for a missing key, a down or slow soapnote service, port clashes and messy state. The five `visit_*.png` screenshots in `docs/screenshots/` come from the Playwright run, and I checked each one visually.
+- Still open: CL-40, real recorded agent runs and real-mode eval numbers, needs `ANTHROPIC_API_KEY`.

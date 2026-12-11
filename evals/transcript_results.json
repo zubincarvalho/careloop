@@ -1,0 +1,164 @@
+{
+  "agent_mode": "replay",
+  "soap_mode": "mock",
+  "model": null,
+  "run_at": "2026-12-11T02:57:02+00:00",
+  "transcripts": 5,
+  "recall": 1.0,
+  "precision": 1.0,
+  "tp": 22,
+  "fp": 0,
+  "fn": 0,
+  "thresholds": {
+    "recall": 0.95,
+    "precision": 0.9,
+    "match": 70
+  },
+  "per_type": {
+    "medication": {
+      "tp": 9,
+      "fp": 0,
+      "fn": 0,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "test": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "referral": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "follow_up": {
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "warning_sign": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "recall": 1.0,
+      "precision": 1.0
+    }
+  },
+  "errors": [],
+  "per_fixture": [
+    {
+      "fixture": "001_ent_sinusitis",
+      "expected": 5,
+      "predicted": 5,
+      "matched": 5,
+      "status": "done",
+      "steps": [
+        "get_soap_draft:ok",
+        "extract_items:ok",
+        "verify_quotes:ok",
+        "check_conflicts:warn",
+        "ask_staff:ok",
+        "rewrite_summary:ok",
+        "propose_schedule:ok"
+      ],
+      "questions": 1,
+      "summary_grade": 4.7,
+      "plan_status": "draft",
+      "final_message": "Drafted 5 items with quotes from the transcript and left 1 question for staff.",
+      "false_positives": [],
+      "missed": []
+    },
+    {
+      "fixture": "002_ent_hearing_loss",
+      "expected": 4,
+      "predicted": 4,
+      "matched": 4,
+      "status": "done",
+      "steps": [
+        "get_soap_draft:ok",
+        "extract_items:ok",
+        "verify_quotes:ok",
+        "check_conflicts:ok",
+        "rewrite_summary:ok",
+        "propose_schedule:ok"
+      ],
+      "questions": 0,
+      "summary_grade": 5.5,
+      "plan_status": "draft",
+      "final_message": "Drafted 4 items with quotes from the transcript.",
+      "false_positives": [],
+      "missed": []
+    },
+    {
+      "fixture": "003_ent_tonsillectomy_postop",
+      "expected": 4,
+      "predicted": 4,
+      "matched": 4,
+      "status": "done",
+      "steps": [
+        "get_soap_draft:ok",
+        "extract_items:ok",
+        "verify_quotes:ok",
+        "check_conflicts:ok",
+        "rewrite_summary:ok",
+        "propose_schedule:ok"
+      ],
+      "questions": 0,
+      "summary_grade": 5.0,
+      "plan_status": "draft",
+      "final_message": "Drafted 4 items with quotes from the transcript.",
+      "false_positives": [],
+      "missed": []
+    },
+    {
+      "fixture": "004_pc_diabetes_labs",
+      "expected": 5,
+      "predicted": 5,
+      "matched": 5,
+      "status": "done",
+      "steps": [
+        "get_soap_draft:ok",
+        "extract_items:ok",
+        "verify_quotes:ok",
+        "check_conflicts:ok",
+        "rewrite_summary:ok",
+        "propose_schedule:ok"
+      ],
+      "questions": 0,
+      "summary_grade": 4.7,
+      "plan_status": "draft",
+      "final_message": "Drafted 5 items with quotes from the transcript.",
+      "false_positives": [],
+      "missed": []
+    },
+    {
+      "fixture": "005_edge_conflicting_instructions",
+      "expected": 4,
+      "predicted": 4,
+      "matched": 4,
+      "status": "done",
+      "steps": [
+        "get_soap_draft:ok",
+        "extract_items:ok",
+        "verify_quotes:ok",
+        "check_conflicts:warn",
+        "ask_staff:ok",
+        "rewrite_summary:warn",
+        "propose_schedule:ok"
+      ],
+      "questions": 1,
+      "summary_grade": 6.6,
+      "plan_status": "draft",
+      "final_message": "Drafted 4 items with quotes from the transcript and left 1 question for staff.",
+      "false_positives": [],
+      "missed": []
+    }
+  ]
+}

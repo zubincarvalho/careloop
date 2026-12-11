@@ -60,10 +60,10 @@ Combines CareLoop with the soapnote service from the CS221 project. Requested by
 | CL-33 | Visit page | Pick a patient, paste or replay a sample visit, routed transcript with S, O, A, P chips, Greedy vs Viterbi compare, live agent trace. | Done | High |
 | CL-34 | Review page additions | SOAP draft, staff questions with answers, and a link from each item to its source line. | Done | High |
 | CL-35 | Reply triage | Classify non-DONE texts as done, question, reschedule or warning sign. Answer from the approved plan only. Warning signs raise a red staff alert with no advice. | Done | High |
-| CL-36 | Transcript fixtures and eval | 5 synthetic transcripts with expected items, and an eval of transcript to items in mock and real mode. | In Progress | High |
+| CL-36 | Transcript fixtures and eval | 5 synthetic transcripts with expected items, and an eval of transcript to items in mock and real mode. | Done | High |
 | CL-37 | Visit flow e2e | Playwright: replay visit, agent finishes, staff answer and approve, reminder on phone, "I have a fever", red alert. | Done | High |
-| CL-38 | Three-service dev | `make dev` starts soapnote on 8020, API on 8010 and app on 3010, and checks each `/health`. | To Do | Medium |
-| CL-39 | Demo kit | `docs/DEMO.md` 3-minute script with fallbacks, and screenshots of the new screens. | To Do | Medium |
+| CL-38 | Three-service dev | `make dev` starts soapnote on 8020, API on 8010 and app on 3010, and checks each `/health`. | Done | Medium |
+| CL-39 | Demo kit | `docs/DEMO.md` 3-minute script with fallbacks, and screenshots of the new screens. | Done | Medium |
 | CL-40 | Recorded agent runs | Replace the scripted runs in `fixtures/agent_runs/` with real recorded runs, and log real-mode eval numbers. Needs an API key. | To Do | High |
 
 ## Syncing to GitHub Projects

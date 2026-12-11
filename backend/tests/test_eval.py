@@ -46,3 +46,22 @@ def test_main_scores_misses_and_false_positives(monkeypatch, tmp_path):
 def test_main_passes_in_mock_mode(monkeypatch, tmp_path):
     monkeypatch.setattr(run_eval, "RESULTS", tmp_path / "results.json")
     assert run_eval.main() == 0
+
+
+tspec = importlib.util.spec_from_file_location(
+    "run_transcript_eval", REPO_ROOT / "evals" / "run_transcript_eval.py"
+)
+
+
+def test_transcript_eval_harness_passes_in_mock_mode(monkeypatch, tmp_path):
+    import os
+
+    db_url = os.environ["DATABASE_URL"]
+    mod = importlib.util.module_from_spec(tspec)
+    tspec.loader.exec_module(mod)
+    os.environ["DATABASE_URL"] = db_url  # the module sets its own; tests keep theirs
+    monkeypatch.setattr(mod, "RESULTS", tmp_path / "t.json")
+    assert mod.main() == 0
+    out = json.loads((tmp_path / "t.json").read_text())
+    assert out["transcripts"] == 5 and out["recall"] == 1.0 and out["agent_mode"] == "replay"
+    assert all(f["plan_status"] == "draft" for f in out["per_fixture"])
