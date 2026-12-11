@@ -21,6 +21,13 @@ def sample_notes() -> list[dict]:
     return [{"name": p.stem, "text": p.read_text()} for p in notes]
 
 
+@router.get("/sample-transcripts")
+def sample_transcripts() -> list[dict]:
+    """The synthetic visit transcripts, for the Visit page's replay button."""
+    paths = sorted((settings.fixtures_dir / "transcripts").glob("*.txt"))
+    return [{"name": p.stem, "text": p.read_text()} for p in paths]
+
+
 @router.get("/clock")
 def clock(db: Session = Depends(get_db)) -> dict:
     return {"now": get_now(db)}

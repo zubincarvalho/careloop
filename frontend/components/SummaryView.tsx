@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { QuestionsCard } from "@/components/QuestionsCard";
 import { PageHeader } from "@/components/StaffShell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -45,6 +46,7 @@ export function SummaryView({
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const approved = plan.status === "approved";
+  const openQuestions = (plan.questions ?? []).filter((q) => !q.answer).length;
   const grade = plan.summary_grade ?? 0;
   const link = plan.patient_token ? `/p/${plan.patient_token}` : null;
 
@@ -81,7 +83,12 @@ export function SummaryView({
       <Button onClick={onBack} disabled={busy}>
         Back to items
       </Button>
-      <Button variant="primary" onClick={approve} disabled={busy}>
+      <Button
+        variant="primary"
+        onClick={approve}
+        disabled={busy || openQuestions > 0}
+        title={openQuestions ? "Answer the agent's questions first" : undefined}
+      >
         {busy ? "Approving…" : "Approve and send"}
       </Button>
     </div>
@@ -105,6 +112,7 @@ export function SummaryView({
         </div>
       )}
       {error && <p className="mb-3 text-sm text-bad">{error}</p>}
+      <QuestionsCard questions={plan.questions ?? []} editable={!approved} onAnswered={reload} />
       <div className="flex gap-4">
         <Card className="flex-[1.35] self-start">
           <div className="mb-2.5 flex justify-between">

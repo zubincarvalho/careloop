@@ -90,6 +90,7 @@ class MessageLog(Base):
     body: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime)
     needs_staff_reply: Mapped[bool] = mapped_column(Boolean, default=False)
+    triage: Mapped[str | None] = mapped_column(String(16), nullable=True)  # inbound only
 
 
 class DevClock(Base):

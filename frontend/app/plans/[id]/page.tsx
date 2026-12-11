@@ -33,7 +33,7 @@ export default function PlanPage() {
   const showSummary = plan && (plan.status === "approved" || (plan.summary_text && !reviewing));
 
   return (
-    <StaffShell active={plan?.status === "approved" ? "plans" : "new"}>
+    <StaffShell active={plan?.status === "approved" ? "plans" : plan?.visit_id ? "visit" : "new"}>
       {(error || actionError) && <p className="mb-3 text-sm text-bad">{error ?? actionError}</p>}
       {plan && showSummary && <SummaryView plan={plan} reload={reload} onBack={() => setReviewing(true)} />}
       {plan && !showSummary && (

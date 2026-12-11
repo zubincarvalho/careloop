@@ -6,8 +6,10 @@ from fastapi import APIRouter, Depends, Form, HTTPException, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from app.db import get_db
-from app.models import CarePlan, Item, MessageLog, Note, Patient, Reminder
+from app.models import CarePlan, Item, MessageLog, Note, Patient, Reminder, StaffAlert
+from app.services import triage
 from app.services.clock import get_now
 from app.services.reminders import task_phrase
 from app.services.sms import send_plan_message
@@ -65,11 +67,46 @@ def inbound_sms(
     inbound = MessageLog(patient_id=patient.id, direction="in", body=text, created_at=now)
     db.add(inbound)
 
-    if text.upper().rstrip(".!") != "DONE":
-        inbound.needs_staff_reply = True
-        db.commit()
-        return _twiml(None)
+    if text.upper().rstrip(".!") == "DONE":
+        inbound.triage = "done"
+        return _mark_done(db, patient, inbound, now)
 
+    result = triage.classify(text)
+    inbound.triage = result.category
+    items = _approved_items(db, patient)
+    plan = items[0].plan if items else None
+    reply = None
+    if result.category == "warning_sign":
+        inbound.needs_staff_reply = True
+        db.flush()
+        db.add(StaffAlert(patient_id=patient.id, message_id=inbound.id, kind="warning_sign",
+                          detail=f"Possible warning sign: {', '.join(result.matched) or 'flagged'}",
+                          created_at=now))
+        reply = triage.WARNING_REPLY.format(clinic=settings.clinic_name)
+    elif result.category == "done":
+        return _mark_done(db, patient, inbound, now)
+    elif result.category == "question":
+        item = triage.answer_item(text, items)
+        if item is not None:
+            reply = triage.ANSWER_REPLY.format(plan_text=triage.plan_text(item),
+                                               clinic_phone=settings.clinic_phone)
+        else:
+            inbound.needs_staff_reply = True
+            reply = triage.FORWARD_REPLY
+    elif result.category == "reschedule":
+        inbound.needs_staff_reply = True
+        reply = triage.RESCHEDULE_REPLY
+    else:
+        inbound.needs_staff_reply = True
+    if reply and plan is not None:
+        send_plan_message(db, plan, reply, now)
+    else:
+        reply = None
+    db.commit()
+    return _twiml(reply)
+
+
+def _mark_done(db: Session, patient: Patient, inbound: MessageLog, now) -> Response:
     item = _item_for_done(db, patient)
     if item is None:
         plans = [i.plan for i in _approved_items(db, patient)]
@@ -111,3 +148,14 @@ def resolve_message(message_id: int, db: Session = Depends(get_db)) -> dict:
     message.needs_staff_reply = False
     db.commit()
     return {"id": message.id, "needs_staff_reply": False}
+
+
+@router.post("/alerts/{alert_id}/resolve")
+def resolve_alert(alert_id: int, db: Session = Depends(get_db)) -> dict:
+    """Staff mark a red alert as handled after calling the patient."""
+    alert = db.get(StaffAlert, alert_id)
+    if alert is None:
+        raise HTTPException(404, "alert not found")
+    alert.resolved = True
+    db.commit()
+    return {"id": alert.id, "resolved": True}

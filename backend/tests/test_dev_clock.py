@@ -41,4 +41,4 @@ def test_reset_reloads_demo_seed(client):
     assert all(p["status"] == "approved" for p in plans)
     assert client.get("/dev/clock").json()["now"] == "2026-11-05T09:00:00"
     james = client.get("/dev/outbox", params={"patient_id": 2}).json()
-    assert james[-1]["direction"] == "in"
+    assert james[-2]["direction"] == "in"  # his question, then the templated acknowledgement

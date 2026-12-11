@@ -275,3 +275,27 @@
   - `make test`: 107 passed, 39 of them new.
   - `make lint` is clean, `make phi-scan` passed on 189 files, and `make eval` in mock mode passed with 1.00 and 1.00.
   - `make e2e`: the alpha flow passed. I stopped the dev demo on 3010 first, because Next refuses a second dev server in the same folder.
+
+## 2026-12-10 · Visit agent, phase 3: Visit page, review additions, reply triage
+
+- **CL-33, Visit page** at `/visits/new`, with "New visit" in the nav.
+  - Staff pick a patient, then either paste a transcript or click "Replay sample visit". Replay shows the sample line by line under a red "RECORDING" label, 380 ms per line, then starts the agent.
+  - Each transcript line gets an S, O, A or P chip from the soapnote response.
+  - "Compare Greedy vs Viterbi" adds a greedy column from the new `GET /visits/{id}/routing`. A ring marks each chip where Viterbi disagrees. On the sinusitis sample, 6 of 16 lines differ, from the saved responses.
+  - The agent trace panel listens to the SSE stream. Each step shows its status, duration, input and result. It says whether the run is Claude live or a scripted replay.
+- **CL-34, review page.** For plans made by the agent:
+  - The left column shows the routed transcript with quoted lines highlighted, then the SOAP draft card. The card says the FLAN-T5 text may contain errors and that items come only from transcript quotes.
+  - Each item has a "Line N" link that scrolls to and highlights its source line.
+  - The agent's questions show on the review and summary pages with an answer box. "Approve and send" stays disabled until every question is answered, matching the server check.
+- **CL-35, reply triage** in `services/triage.py`, wired into `POST /webhooks/sms`. Every non-DONE text is sorted into done, question, reschedule, warning_sign or other.
+  - Warning signs are matched by a fixed word list before any model runs. Examples: fever, vision, headache, bleeding, dizzy, can't drink. A match creates a `StaffAlert`, flags the message and sends a fixed reply: the clinic will call, and call 911 in an emergency. No advice is sent. I dropped "blood" from the list so "blood test" does not raise an alert.
+  - Questions get an answer only when they ask about timing and match an approved item. The answer is the item's own description, frequency and due date in a template. Any other question gets a fixed "we passed it to your care team" reply and stays flagged.
+  - Reschedule requests are flagged and get a fixed reply.
+  - In real mode, Claude sorts the categories other than warning signs. If the call fails, the rules decide.
+  - Replies go through `send_plan_message`, so a patient with no approved plan gets no reply. The alert is still raised.
+- The dashboard shows a red banner for each open alert, with the patient's text and a "Mark called" button that calls `POST /alerts/{id}/resolve`. The patient's row shows "⚠ Warning sign · call".
+- Two older tests expected no reply to non-DONE texts. They now expect the fixed acknowledgement and still check that the message is flagged. James's seeded question now gets that acknowledgement too.
+- `MessageLog` gained a `triage` column. Existing dev databases need `make seed`.
+- **CL-37.** `frontend/e2e/visit_flow.spec.ts` passes. It replays the visit and the agent finishes with 7 steps. Staff answer the question, which enables approval. The clock advances 2 days, and the CT reminder appears on the phone. Then "I have a fever" gives the fixed reply and a red alert on the dashboard.
+- The screenshots showed the trace card overflowing the page and the wrong nav item highlighted on agent plans. Both are fixed. The ask_staff step now reports "question 1 saved for staff about ..." instead of repeating the question.
+- Checks: `make lint` clean, `make test` 124 passed, `make phi-scan` passed on 204 files, alpha `make e2e` passed, and the visit flow e2e passed.

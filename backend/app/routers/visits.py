@@ -14,7 +14,7 @@ from app.config import settings
 from app.db import SessionLocal, get_db
 from app.models import AgentStep, CarePlan, Note, Patient, StaffQuestion, Visit
 from app.services import soap_client
-from app.services.agent import agent_mode, run_visit_in_background
+from app.services.agent import agent_mode, run_visit_in_background, saved_run
 from app.services.clock import get_now
 from app.services.transcript import TranscriptError, parse_transcript, transcript_text
 
@@ -45,6 +45,8 @@ def visit_out(db: Session, visit: Visit) -> dict:
         "plan_id": visit.plan_id,
         "status": visit.status,
         "agent_mode": visit.agent_mode,
+        "replay_source": (saved_run(visit.transcript) or {}).get("source")
+        if visit.agent_mode == "replay" else None,
         "final_message": visit.final_message,
         "lines": [
             {"index": i, "speaker": ln.speaker, "text": ln.text} for i, ln in enumerate(lines)

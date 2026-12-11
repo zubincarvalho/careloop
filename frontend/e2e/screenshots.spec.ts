@@ -11,6 +11,7 @@ import {
   replyDone,
   resetDemo,
 } from "./flow";
+import { answerAndApprove, feverAlert, reminderOnPhone, replayVisit } from "./visit_flow";
 
 const OUT = path.resolve(__dirname, "../../docs/screenshots");
 
@@ -29,4 +30,17 @@ test("capture alpha screenshots", async ({ page }) => {
   await advanceAndSeeReminder(page);
   await replyDone(page, shot);
   await advanceUntilOverdue(page, shot);
+});
+
+// The visit agent screens. Full-page shots, since the transcript and trace run past one screen.
+test("capture visit agent screenshots", async ({ page }) => {
+  const shot = async (name: string, p: Page) => {
+    await p.waitForLoadState("networkidle");
+    await p.screenshot({ path: path.join(OUT, `${name}.png`), animations: "disabled", fullPage: true });
+  };
+  await resetDemo(page);
+  await replayVisit(page, shot);
+  await answerAndApprove(page, shot);
+  await reminderOnPhone(page);
+  await feverAlert(page, shot);
 });

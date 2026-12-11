@@ -8,7 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db import get_db
-from app.models import CarePlan, MessageLog, Note, Patient
+from app.models import CarePlan, MessageLog, Note, Patient, StaffAlert
 from app.schemas import PatientOut
 from app.services.clock import get_now
 from app.services.reminders import is_overdue
@@ -46,6 +46,12 @@ def dashboard(
         .order_by(MessageLog.created_at, MessageLog.id)
     ).all()
 
+    alerts = db.scalars(
+        select(StaffAlert).where(StaffAlert.resolved.is_(False)).order_by(StaffAlert.id)
+    ).all()
+    bodies = {m.id: m.body for m in db.scalars(
+        select(MessageLog).where(MessageLog.id.in_([a.message_id for a in alerts]))).all()}
+
     rows = []
     totals = {"active_plans": 0, "open_items": 0, "completed_this_week": 0, "overdue_items": 0}
     for patient in db.scalars(select(Patient).order_by(Patient.id)).all():
@@ -64,6 +70,12 @@ def dashboard(
                 {"id": m.id, "body": m.body, "created_at": m.created_at}
                 for m in flagged
                 if m.patient_id == patient.id
+            ],
+            "alerts": [
+                {"id": a.id, "detail": a.detail, "message": bodies.get(a.message_id),
+                 "created_at": a.created_at}
+                for a in alerts
+                if a.patient_id == patient.id
             ],
         }
         if plan and plan.status == "approved":
@@ -95,4 +107,5 @@ def dashboard(
     elif flag == "needs_reply":
         rows = [r for r in rows if r["needs_reply"]]
     totals["replies_needing_staff"] = len(flagged)
+    totals["alerts"] = len(alerts)
     return {"now": now, "totals": totals, "rows": rows}

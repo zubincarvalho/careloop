@@ -20,7 +20,7 @@ export default defineConfig({
     {
       command: `uv run uvicorn app.main:app --port ${API_PORT}`,
       cwd: path.resolve(__dirname, "../backend"),
-      env: { LLM_MODE: "mock", DATABASE_URL: `sqlite:///${DB}`, FRONTEND_URL: WEB },
+      env: { LLM_MODE: "mock", SOAP_MODE: "mock", AGENT_REPLAY_DELAY: "0.25", DATABASE_URL: `sqlite:///${DB}`, FRONTEND_URL: WEB },
       url: `${API}/health`,
       reuseExistingServer: false,
       timeout: 60_000,

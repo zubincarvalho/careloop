@@ -2,6 +2,7 @@
 
 from datetime import datetime
 
+from app.services import triage
 from app.services.clock import set_now
 from app.services.reminders import send_due
 from tests.test_patient import approved_plan
@@ -50,13 +51,16 @@ def test_done_after_medication_reminder_marks_that_medication(client, db):
 
 
 def test_other_text_is_flagged_for_staff(client, db):
+    """A question the plan can't answer is flagged; the patient gets only a fixed template."""
     approved_plan(client)
     before = len(thread(client))
     sms(client, "Can I get the CT at another clinic?")
     msgs = thread(client)
-    assert len(msgs) == before + 1
-    assert msgs[-1]["direction"] == "in"
-    assert msgs[-1]["body"] == "Can I get the CT at another clinic?"
+    assert len(msgs) == before + 2
+    assert msgs[-2]["direction"] == "in"
+    assert msgs[-2]["body"] == "Can I get the CT at another clinic?"
+    assert msgs[-1]["body"] == triage.FORWARD_REPLY
+    assert client.get("/dashboard").json()["totals"]["replies_needing_staff"] == 1
 
 
 def test_unknown_number_and_no_plan(client):

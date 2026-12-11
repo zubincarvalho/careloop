@@ -45,6 +45,52 @@ export interface Plan {
   patient_token: string | null;
   items: Item[];
   reminders: Reminder[];
+  questions: Question[];
+  visit_id: number | null;
+}
+
+export interface Question {
+  id: number;
+  question: string;
+  item_description: string | null;
+  answer: string | null;
+  answered_by: string | null;
+  answered_at: string | null;
+}
+
+export type Section = "S" | "O" | "A" | "P";
+export type Router = "viterbi" | "greedy" | "vote";
+
+export interface AgentStep {
+  id: number;
+  step: number;
+  tool: string;
+  input_summary: string;
+  output_summary: string;
+  duration_ms: number;
+  status: "running" | "ok" | "warn" | "error";
+}
+
+export interface SoapResult {
+  routed: { index: number; speaker: string; text: string; section: Section; probs: Record<Section, number> }[];
+  sections: Record<Section, string>;
+  router: Router;
+  settings: { alpha: number | null; mu: number | null };
+  timing_ms: number;
+  source: "live" | "saved" | "mock";
+}
+
+export interface Visit {
+  id: number;
+  patient_id: number;
+  plan_id: number | null;
+  status: "running" | "done" | "error";
+  agent_mode: "real" | "replay";
+  replay_source: "scripted" | "recorded" | null;
+  final_message: string | null;
+  lines: { index: number; speaker: "Doctor" | "Patient"; text: string }[];
+  soap: SoapResult | null;
+  steps: AgentStep[];
 }
 
 export interface ItemFields {
@@ -91,6 +137,7 @@ export interface DashboardRow {
   overdue: { item_id: number; description: string; due_date: string }[];
   needs_reply: boolean;
   replies: { id: number; body: string; created_at: string }[];
+  alerts: { id: number; detail: string; message: string | null; created_at: string }[];
 }
 
 export interface Dashboard {
@@ -101,6 +148,7 @@ export interface Dashboard {
     completed_this_week: number;
     overdue_items: number;
     replies_needing_staff: number;
+    alerts: number;
   };
   rows: DashboardRow[];
 }
@@ -148,6 +196,19 @@ export const api = {
     if (!res.ok) throw new Error(`${res.status}: ${res.statusText}`);
   },
   dashboard: () => call<Dashboard>("/dashboard"),
+  resolveAlert: (id: number) => post<{ id: number }>(`/alerts/${id}/resolve`),
+  sampleTranscripts: () => call<{ name: string; text: string }[]>("/dev/sample-transcripts"),
+  startVisit: (patient_id: number, transcript: string, title: string | null) =>
+    post<{ visit_id: number; plan_id: number; agent_mode: string }>("/visits/transcript", {
+      patient_id,
+      transcript,
+      title,
+    }),
+  visit: (id: number) => call<Visit>(`/visits/${id}`),
+  visitEventsUrl: (id: number) => `${API_URL}/visits/${id}/events`,
+  routing: (visitId: number, router: Router) =>
+    call<{ router: Router; source: string; sections: Section[] }>(`/visits/${visitId}/routing?router=${router}`),
+  answerQuestion: (id: number, answer: string) => post<Question>(`/questions/${id}/answer`, { answer }),
   resolveMessage: (id: number) => post<{ id: number }>(`/messages/${id}/resolve`),
   clock: () => call<{ now: string }>("/dev/clock"),
   runReminders: (now?: string) =>

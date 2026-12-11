@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
-type NavKey = "dashboard" | "new" | "plans" | "messages";
+type NavKey = "dashboard" | "visit" | "new" | "plans" | "messages";
 
 const NAV: { key: NavKey | "settings"; label: string; href?: string }[] = [
   { key: "dashboard", label: "Dashboard", href: "/" },
+  { key: "visit", label: "New visit", href: "/visits/new" },
   { key: "new", label: "New note", href: "/notes/new" },
   { key: "plans", label: "Care plans", href: "/plans" },
   { key: "messages", label: "Messages", href: "/dev/phone" },

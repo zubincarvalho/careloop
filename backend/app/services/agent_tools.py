@@ -245,7 +245,9 @@ def ask_staff(ctx: AgentContext, question: str, item_index: int | None = None) -
     if item_index is not None and 0 <= item_index < len(ctx.items):
         item = ctx.items[item_index].description
     ctx.questions.append({"question": question, "item_description": item})
-    return ToolResult({"question_number": len(ctx.questions)}, _short(question, 80))
+    about = f" about {_short(item, 40)}" if item else ""
+    return ToolResult({"question_number": len(ctx.questions)},
+                      f"question {len(ctx.questions)} saved for staff{about}")
 
 
 # ---------- schemas for Claude ----------

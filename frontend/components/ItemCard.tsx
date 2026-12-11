@@ -103,11 +103,15 @@ export function ItemCard({
   editable,
   onSave,
   onDelete,
+  sourceLine,
+  onSourceClick,
 }: {
   item: Item;
   editable: boolean;
   onSave: (fields: ItemFields) => Promise<void>;
   onDelete: () => Promise<void>;
+  sourceLine?: number | null;
+  onSourceClick?: () => void;
 }) {
   const [editing, setEditing] = useState(false);
   return (
@@ -141,6 +145,19 @@ export function ItemCard({
           <div className="mb-[3px] mt-[5px] text-[14.5px] font-semibold">{capitalize(item.description)}</div>
           <div className="text-[12.5px] italic text-mute">
             {item.source_quote ? `“${item.source_quote.replace(/\s+/g, " ")}”` : "Added by staff, no source quote"}
+            {sourceLine != null && onSourceClick && (
+              <button
+                type="button"
+                data-testid="source-link"
+                className="ml-2 not-italic font-semibold text-brand hover:underline"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSourceClick();
+                }}
+              >
+                Line {sourceLine} ↗
+              </button>
+            )}
           </div>
         </div>
       )}

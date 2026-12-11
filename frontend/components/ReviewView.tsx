@@ -2,11 +2,15 @@
 
 import { useState } from "react";
 import { ItemCard, ItemEditor } from "@/components/ItemCard";
+import { QuestionsCard } from "@/components/QuestionsCard";
+import { SoapDraftCard } from "@/components/SoapDraftCard";
+import { lineForQuote, TranscriptView } from "@/components/TranscriptView";
 import { PageHeader } from "@/components/StaffShell";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { api, type Plan } from "@/lib/api";
+import { api, type Plan, type Visit } from "@/lib/api";
 import { quoteRanges } from "@/lib/format";
+import { useLoad } from "@/lib/useLoad";
 
 function HighlightedNote({ text, quotes }: { text: string; quotes: string[] }) {
   const parts: React.ReactNode[] = [];
@@ -30,6 +34,16 @@ export function ReviewView({
   actions?: React.ReactNode;
 }) {
   const [adding, setAdding] = useState(false);
+  const [activeLine, setActiveLine] = useState<number | null>(null);
+  const visit: Visit | null = useLoad(
+    () => (plan.visit_id ? api.visit(plan.visit_id) : Promise.resolve(null)),
+    plan.visit_id,
+  ).data;
+  const lineOf = (quote: string | null) => (visit ? lineForQuote(visit.lines, quote) : null);
+  const showLine = (line: number) => {
+    setActiveLine(line);
+    document.getElementById(`line-${line}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
   const quotes = plan.items.map((i) => i.source_quote).filter((q): q is string => !!q);
   const n = plan.items.length;
 
@@ -46,11 +60,27 @@ export function ReviewView({
         }
       />
       <div className="flex gap-4">
-        <Card className="w-[46%] shrink-0 self-start">
-          <div className="mb-2 text-[13px] font-semibold text-mute">VISIT NOTE</div>
-          <HighlightedNote text={plan.note_text} quotes={quotes} />
-        </Card>
+        {visit ? (
+          <div className="w-[50%] shrink-0 space-y-4 self-start">
+            <Card>
+              <div className="mb-2 text-[13px] font-semibold text-mute">VISIT TRANSCRIPT</div>
+              <TranscriptView
+                lines={visit.lines}
+                columns={[{ label: "Viterbi", sections: visit.soap?.routed.map((r) => r.section) ?? null }]}
+                highlighted={new Set(plan.items.map((i) => lineOf(i.source_quote)).filter((n): n is number => n !== null))}
+                active={activeLine}
+              />
+            </Card>
+            {visit.soap && <SoapDraftCard soap={visit.soap} />}
+          </div>
+        ) : (
+          <Card className="w-[46%] shrink-0 self-start">
+            <div className="mb-2 text-[13px] font-semibold text-mute">VISIT NOTE</div>
+            <HighlightedNote text={plan.note_text} quotes={quotes} />
+          </Card>
+        )}
         <div className="flex-1">
+          <QuestionsCard questions={plan.questions ?? []} editable={plan.status === "draft"} onAnswered={reload} />
           {adding && (
             <div className="mb-[9px] rounded-[9px] border border-line bg-white px-3 py-[11px]">
               <ItemEditor
@@ -70,6 +100,11 @@ export function ReviewView({
               key={item.id}
               item={item}
               editable={plan.status === "draft"}
+              sourceLine={lineOf(item.source_quote)}
+              onSourceClick={() => {
+                const line = lineOf(item.source_quote);
+                if (line !== null) showLine(line);
+              }}
               onSave={async (f) => {
                 await api.editItem(item.id, f);
                 await reload();

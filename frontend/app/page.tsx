@@ -30,6 +30,7 @@ function ReplyBadge({ onClick }: { onClick: () => void }) {
 }
 
 function Flag({ row, onReply }: { row: DashboardRow; onReply: () => void }) {
+  if (row.alerts.length) return <Badge tone="bad">⚠ Warning sign · call</Badge>;
   if (!row.plan_status) return <Badge>No plan</Badge>;
   if (row.plan_status === "draft") return <Badge tone="warn">Draft · needs approval</Badge>;
   if (row.overdue.length) return <Badge tone="bad">{row.overdue.length} overdue · call</Badge>;
@@ -59,6 +60,26 @@ export default function DashboardPage() {
       {error && <p className="text-sm text-bad">{error}</p>}
       {data && (
         <>
+          {data.rows.flatMap((r) => r.alerts.map((a) => ({ ...a, patient: r.patient }))).map((a) => (
+            <div
+              key={a.id}
+              data-testid="staff-alert"
+              className="mb-3 flex items-start justify-between rounded-[10px] border border-bad bg-badbg px-4 py-3 text-sm text-bad"
+            >
+              <div>
+                <b>⚠ {a.patient.display_name} texted a possible warning sign</b>
+                <span className="ml-2 text-xs">{timeLabel(a.created_at)}</span>
+                {a.message && <div className="mt-1 text-ink">“{a.message}”</div>}
+                <div className="mt-1 text-xs">
+                  {a.detail}. Call {formatPhone(a.patient.phone)}. The patient got a fixed reply saying
+                  the clinic will call; no advice was sent.
+                </div>
+              </div>
+              <Button size="sm" variant="danger" onClick={async () => { await api.resolveAlert(a.id); reload(); }}>
+                Mark called
+              </Button>
+            </div>
+          ))}
           <div className="mb-[18px] flex gap-4">
             <Stat value={data.totals.active_plans} label="Active care plans" />
             <Stat value={data.totals.open_items} label="Open items" />
