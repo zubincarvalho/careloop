@@ -1,13 +1,18 @@
-"""POST /visits/transcript starts the visit agent; GET /visits/{id}/events streams its steps."""
+"""POST /visits/transcript queues a visit; GET /visits/{id}/events runs the agent and streams it.
+
+The run happens inside the events request, not after a response, so it also works on
+serverless hosts that may stop an instance once a response is sent. The first events
+request claims a queued visit atomically; later ones only watch.
+"""
 
 import asyncio
 import json
 from datetime import datetime
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.config import settings
@@ -57,8 +62,7 @@ def visit_out(db: Session, visit: Visit) -> dict:
 
 
 @router.post("/visits/transcript")
-def start_visit(body: TranscriptIn, background: BackgroundTasks,
-                db: Session = Depends(get_db)) -> dict:
+def start_visit(body: TranscriptIn, db: Session = Depends(get_db)) -> dict:
     if db.get(Patient, body.patient_id) is None:
         raise HTTPException(404, "patient not found")
     try:
@@ -72,10 +76,9 @@ def start_visit(body: TranscriptIn, background: BackgroundTasks,
     db.add(plan)
     db.flush()
     visit = Visit(patient_id=body.patient_id, plan_id=plan.id, transcript=text,
-                  agent_mode=agent_mode(), created_at=now)
+                  agent_mode=agent_mode(), created_at=now, status="queued")
     db.add(visit)
     db.commit()
-    background.add_task(run_visit_in_background, visit.id)
     return {"visit_id": visit.id, "plan_id": plan.id, "agent_mode": visit.agent_mode}
 
 
@@ -118,24 +121,48 @@ def _sse(event: str, data: dict) -> str:
     return f"event: {event}\ndata: {json.dumps(data)}\n\n"
 
 
+def claim(visit_id: int) -> bool:
+    """Move a queued visit to running. True for exactly one caller, even across instances."""
+    with SessionLocal() as db:
+        result = db.execute(
+            update(Visit)
+            .where(Visit.id == visit_id, Visit.status == "queued")
+            .values(status="running")
+        )
+        db.commit()
+        return result.rowcount == 1
+
+
 @router.get("/visits/{visit_id}/events")
 async def visit_events(visit_id: int, db: Session = Depends(get_db)) -> StreamingResponse:
-    """Server-sent events: one `step` event per new or changed step, then `done`."""
+    """Server-sent events: one `step` event per new or changed step, then `done`.
+
+    If the visit is still queued, this request runs the agent while it streams.
+    """
     get_visit_or_404(db, visit_id)
+    db.close()
 
     async def stream():
+        run = None
+        if await asyncio.to_thread(claim, visit_id):
+            run = asyncio.create_task(asyncio.to_thread(run_visit_in_background, visit_id))
         sent: dict[int, str] = {}
-        deadline = asyncio.get_running_loop().time() + 600
+        deadline = asyncio.get_running_loop().time() + settings.agent_stream_timeout_s
         while True:
             status, steps = await asyncio.to_thread(_snapshot, visit_id)
             for s in steps:
                 if sent.get(s["id"]) != s["status"]:
                     sent[s["id"]] = s["status"]
                     yield _sse("step", s)
-            if status != "running" or asyncio.get_running_loop().time() > deadline:
+            if status not in ("queued", "running"):
                 yield _sse("done", {"status": status})
-                return
+                break
+            if asyncio.get_running_loop().time() > deadline:
+                yield _sse("done", {"status": status, "detail": "stream timed out"})
+                break
             await asyncio.sleep(0.2)
+        if run is not None:
+            await run
 
     return StreamingResponse(stream(), media_type="text/event-stream",
                              headers={"Cache-Control": "no-cache"})

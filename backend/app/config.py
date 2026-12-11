@@ -28,6 +28,8 @@ class Settings(BaseSettings):
     # Visit agent. In mock LLM mode it replays fixtures/agent_runs/ with this pause per step.
     agent_max_steps: int = 10
     agent_replay_delay: float = 0.6
+    # How long one events request streams. Keep under the host's function timeout (300 s on Vercel).
+    agent_stream_timeout_s: float = 280.0
 
 
 settings = Settings()

@@ -63,8 +63,10 @@ export default function NewVisitPage() {
         api.visit(started.visit_id).then((v) => {
           setVisit(v);
           setSteps(v.steps);
-          setPhase(v.status === "running" ? "error" : v.status === "done" ? "done" : "error");
-          if (v.status === "running") setError("Lost the live stream. Reload the page to see the result.");
+          setPhase(v.status === "done" ? "done" : "error");
+          if (v.status === "running" || v.status === "queued") {
+            setError("Lost the live stream, which also runs the agent. Start the visit again.");
+          }
         });
       };
     } catch (e) {

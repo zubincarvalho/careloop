@@ -312,3 +312,17 @@
   - New targets: `soapnote`, `health`, `eval-transcripts`, `e2e-visit`, `soap-record`. CI also runs the visit e2e test.
 - **CL-39.** `docs/DEMO.md` has a 3-minute click-by-click script with lines to say, and a fallback table for a missing key, a down or slow soapnote service, port clashes and messy state. The five `visit_*.png` screenshots in `docs/screenshots/` come from the Playwright run, and I checked each one visually.
 - Still open: CL-40, real recorded agent runs and real-mode eval numbers, needs `ANTHROPIC_API_KEY`.
+
+## 2026-12-10 · Deploy prep: Postgres support and agent runs inside the request
+
+- Zubin asked for two code changes before any Vercel deploy. Nothing was deployed.
+- **Postgres.** `DATABASE_URL` may now point at Postgres:
+  - `app/db.py` rewrites `postgres://` and `postgresql://` URLs to the psycopg 3 driver, which is now a dependency. It turns on `pool_pre_ping`, because hosted Postgres drops idle connections. SQLite stays the local default.
+  - `Item.frequency`, `CarePlan.title` and `AgentStep.tool` are now `Text`. Postgres enforces `VARCHAR` lengths and SQLite never did, and these hold free text from Claude or staff.
+  - `TEST_DATABASE_URL` runs the test suite against a Postgres database.
+  - **Not yet run against a real Postgres.** The Docker daemon is off, and starting a local Postgres from a pip package was blocked by the permission check. Still to do: run `TEST_DATABASE_URL=postgresql://... make test` against a Neon branch or a local container.
+- **Agent runs inside a request.** `POST /visits/transcript` now only queues the visit, with status `queued`. The first `GET /visits/{id}/events` claims the visit with one atomic `UPDATE ... WHERE status = 'queued'`, runs the agent in a worker thread and streams the steps until it finishes. Later streams on the same visit only watch.
+  - This replaces the FastAPI background task, which a serverless host may stop after the response is sent.
+  - The stream gives up after `AGENT_STREAM_TIMEOUT_S`, default 280 s, to stay under Vercel's 300 s function limit.
+  - Known gap: if the browser disconnects mid-run on a serverless host, the visit can stay `running`. The page then asks staff to start the visit again.
+- Tests: new checks that a visit stays queued until its stream opens, that only one caller can claim it, and that a second stream doesn't rerun it. `make test` 127 passed, `make lint` clean, `make eval-transcripts` PASS, and both e2e flows passed.

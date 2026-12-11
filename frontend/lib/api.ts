@@ -84,7 +84,7 @@ export interface Visit {
   id: number;
   patient_id: number;
   plan_id: number | null;
-  status: "running" | "done" | "error";
+  status: "queued" | "running" | "done" | "error";
   agent_mode: "real" | "replay";
   replay_source: "scripted" | "recorded" | null;
   final_message: string | null;

@@ -210,7 +210,7 @@ def run_agent(db: Session, visit: Visit, planner=None) -> Visit:
 
 
 def run_visit_in_background(visit_id: int) -> None:
-    """Entry point for FastAPI background tasks: its own session, never raises."""
+    """Run a claimed visit in its own session, from the events stream. Never raises."""
     with SessionLocal() as db:
         visit = db.get(Visit, visit_id)
         if visit is not None:

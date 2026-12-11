@@ -15,9 +15,12 @@ TRANSCRIPTS = settings.fixtures_dir / "transcripts"
 SINUS = (TRANSCRIPTS / "001_ent_sinusitis.txt").read_text()
 
 
-def start(client, text=SINUS, patient_id=1) -> dict:
+def start(client, text=SINUS, patient_id=1, run=True) -> dict:
+    """Queue a visit, then open its event stream, which runs the agent to the end."""
     res = client.post("/visits/transcript", json={"patient_id": patient_id, "transcript": text})
     assert res.status_code == 200, res.text
+    if run:
+        client.get(f"/visits/{res.json()['visit_id']}/events")
     return res.json()
 
 
@@ -63,13 +66,32 @@ def test_open_question_blocks_approval_until_answered(client, db):
     assert late.status_code == 409
 
 
-def test_events_stream_every_step_then_done(client, db):
-    started = start(client)
+def test_visit_waits_queued_until_its_stream_opens(client, db):
+    started = start(client, run=False)
+    assert client.get(f"/visits/{started['visit_id']}").json()["status"] == "queued"
+    assert db.get(CarePlan, started["plan_id"]).items == []
+
+
+def test_only_one_caller_can_claim_a_visit(client, db):
+    from app.routers.visits import claim
+
+    started = start(client, run=False)
+    assert claim(started["visit_id"]) is True
+    assert claim(started["visit_id"]) is False
+
+
+def test_events_request_runs_the_agent_and_streams_every_step(client, db):
+    started = start(client, run=False)
     body = client.get(f"/visits/{started['visit_id']}/events").text
     events = [chunk for chunk in body.strip().split("\n\n") if chunk]
     steps = [json.loads(e.split("data: ", 1)[1]) for e in events if e.startswith("event: step")]
-    assert [s["step"] for s in steps] == list(range(1, 8))
+    assert sorted({s["step"] for s in steps}) == list(range(1, 8))
+    assert steps[-1]["status"] != "running"
     assert events[-1].startswith("event: done") and '"done"' in events[-1]
+    # A second stream on a finished visit replays the steps and does not run again.
+    again = client.get(f"/visits/{started['visit_id']}/events").text
+    assert again.count("event: done") == 1
+    assert len(client.get(f"/visits/{started['visit_id']}").json()["steps"]) == 7
 
 
 def test_routing_compare_endpoint(client, db):

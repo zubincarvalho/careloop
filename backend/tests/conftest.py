@@ -3,8 +3,9 @@
 import os
 import tempfile
 
+# TEST_DATABASE_URL runs the suite against Postgres instead; its tables are dropped each test.
 _tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
-os.environ["DATABASE_URL"] = f"sqlite:///{_tmp.name}"
+os.environ["DATABASE_URL"] = os.environ.get("TEST_DATABASE_URL") or f"sqlite:///{_tmp.name}"
 os.environ["LLM_MODE"] = "mock"
 os.environ["SOAP_MODE"] = "mock"
 os.environ["AGENT_REPLAY_DELAY"] = "0"

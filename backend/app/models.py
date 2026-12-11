@@ -34,7 +34,7 @@ class CarePlan(Base):
     __tablename__ = "care_plans"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     note_id: Mapped[int] = mapped_column(ForeignKey("notes.id"))
-    title: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    title: Mapped[str | None] = mapped_column(Text, nullable=True)
     status: Mapped[str] = mapped_column(String(16), default="draft")  # draft | approved
     summary_text: Mapped[str | None] = mapped_column(Text, nullable=True)
     summary_grade: Mapped[float | None] = mapped_column(Float, nullable=True)
@@ -59,7 +59,7 @@ class Item(Base):
     type: Mapped[str] = mapped_column(String(20))
     description: Mapped[str] = mapped_column(Text)
     due_date: Mapped[date | None] = mapped_column(Date, nullable=True)
-    frequency: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    frequency: Mapped[str | None] = mapped_column(Text, nullable=True)  # free text from model
     source_quote: Mapped[str | None] = mapped_column(Text, nullable=True)
     status: Mapped[str] = mapped_column(String(16), default="pending")  # pending | done
     completed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
@@ -109,7 +109,7 @@ class Visit(Base):
     patient_id: Mapped[int] = mapped_column(ForeignKey("patients.id"))
     plan_id: Mapped[int | None] = mapped_column(ForeignKey("care_plans.id"), nullable=True)
     transcript: Mapped[str] = mapped_column(Text)  # "Doctor: ..." lines, also the plan's note
-    status: Mapped[str] = mapped_column(String(16), default="running")  # running | done | error
+    status: Mapped[str] = mapped_column(String(16), default="queued")  # queued|running|done|error
     agent_mode: Mapped[str] = mapped_column(String(16))  # real | replay
     soap_json: Mapped[str | None] = mapped_column(Text, nullable=True)  # soapnote response
     final_message: Mapped[str | None] = mapped_column(Text, nullable=True)
@@ -127,7 +127,7 @@ class AgentStep(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     visit_id: Mapped[int] = mapped_column(ForeignKey("visits.id"))
     step: Mapped[int] = mapped_column(Integer)
-    tool: Mapped[str] = mapped_column(String(40))
+    tool: Mapped[str] = mapped_column(Text)  # whatever name the model sent
     input_summary: Mapped[str] = mapped_column(Text, default="")
     output_summary: Mapped[str] = mapped_column(Text, default="")
     duration_ms: Mapped[int] = mapped_column(Integer, default=0)
