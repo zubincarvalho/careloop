@@ -4,6 +4,7 @@ The saved files are what soap_client returns in mock mode, so tests and CI never
 the service. Run with the service up: `make soap-record`.
 """
 
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -19,10 +20,15 @@ CALLS = [("viterbi", True), ("viterbi", False), ("greedy", False), ("vote", Fals
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--only", help="one transcript stem, e.g. 006_ent_septoplasty_preop")
+    args = parser.parse_args()
     settings.soap_mode = "real"
     out_dir = soap_client.responses_dir()
     out_dir.mkdir(exist_ok=True)
     for path in sorted((settings.fixtures_dir / "transcripts").glob("*.txt")):
+        if args.only and path.stem != args.only:
+            continue
         lines = parse_transcript(path.read_text())
         for router, generate in CALLS:
             request = soap_client.build_request(lines, router, generate)

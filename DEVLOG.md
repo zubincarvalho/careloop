@@ -326,3 +326,25 @@
   - The stream gives up after `AGENT_STREAM_TIMEOUT_S`, default 280 s, to stay under Vercel's 300 s function limit.
   - Known gap: if the browser disconnects mid-run on a serverless host, the visit can stay `running`. The page then asks staff to start the visit again.
 - Tests: new checks that a visit stays queued until its stream opens, that only one caller can claim it, and that a second stream doesn't rerun it. `make test` 127 passed, `make lint` clean, `make eval-transcripts` PASS, and both e2e flows passed.
+
+## 2026-12-10 · Procedures, do and don't items, and the SMS chatbot
+
+- Tried the first real Claude run: the key works, but the account has no credits, and the API returned "credit balance is too low". The agent stopped cleanly and no fixture was overwritten. The demo is back in mock mode, and real runs stay pending.
+- **CL-41, new item types.**
+  - `procedure` is a booked surgery on its date, with reminders 7 days and 1 day before.
+  - `instruction` is a do or don't, with reminders the day after approval and the day before it ends.
+  - Neither counts as a task. The patient page shows them in "Your procedure" and "Do and don't".
+  - A medicine that starts after surgery is now reminded from its start date. A stop instruction with a date gets one reminder that day.
+  - Only the visit agent uses the new types. The note-extraction prompt is unchanged, because `fixtures/expected/012_ent_otitis_externa.json` leaves out "Keep ear dry, no swimming x 1 week". That label is for Zubin to decide.
+  - New fixture `006_ent_septoplasty_preop` has 9 expected items, soapnote responses recorded from the live service and a scripted replay. The CS221 router put all 15 lines in S.
+  - `make eval-transcripts` in mock mode: recall 1.00 and precision 1.00 on 31 items. This is a harness check only.
+- **CL-42, chatbot.** `services/chatbot.py` with three levels in `services/triage.py`:
+  - **Emergency:** warning words, matched by code, get a fixed "call 911 or go to the ER" reply and a red alert.
+  - **Needs a visit:** words like "worse", matched by code, or Claude in real mode, get a fixed "call to schedule" reply and an amber alert. Claude can raise a text to this level, never lower it.
+  - **Routine:** questions are answered from the approved plan.
+  - In real mode Claude words the reply. Before sending, code checks that numbers, months and drug-like words come from the cited items, that words like "double", "stop" or "normal" appear only if the plan says them, and that the reply restates the items. A reply that fails falls back to quoted plan text. Mock mode uses only the quoting bot.
+  - Outbound messages now record an `author`, and the simulated phone labels bot replies.
+  - CLAUDE.md rule 4 now allows this one exception, approved by Zubin today.
+  - A test caught "Can I fly next week?" matching "no swimming for 1 week" on the word "week". Time words are now ignored when matching.
+- Checks: `make test` 155 passed, both e2e flows pass, and the visit flow now covers the chatbot and the amber alert. New screenshot `visit_phone_chat.png`; I checked it and `visit_alert.png` visually, plus a surgery patient page.
+- Not yet tested against real Claude: the chatbot's real-mode replies and the agent extracting the new types. That is CL-43 and CL-40, both waiting on API credits.

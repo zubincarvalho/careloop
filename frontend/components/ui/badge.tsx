@@ -14,6 +14,8 @@ const badgeVariants = cva("inline-block rounded-full px-[9px] py-[3px] text-xs f
       referral: "bg-[#ede9fe] text-[#5b21b6]",
       follow_up: "bg-[#dcfce7] text-[#166534]",
       warning_sign: "bg-[#fee2e2] text-[#991b1b]",
+      procedure: "bg-[#e0f2fe] text-[#075985]",
+      instruction: "bg-[#fef3c7] text-[#92400e]",
       neutral: "bg-line text-ink",
     },
   },

@@ -2,11 +2,11 @@
   "agent_mode": "replay",
   "soap_mode": "mock",
   "model": null,
-  "run_at": "2026-12-11T03:35:00+00:00",
-  "transcripts": 5,
+  "run_at": "2026-12-11T04:32:36+00:00",
+  "transcripts": 6,
   "recall": 1.0,
   "precision": 1.0,
-  "tp": 22,
+  "tp": 31,
   "fp": 0,
   "fn": 0,
   "thresholds": {
@@ -16,14 +16,14 @@
   },
   "per_type": {
     "medication": {
-      "tp": 9,
+      "tp": 11,
       "fp": 0,
       "fn": 0,
       "recall": 1.0,
       "precision": 1.0
     },
     "test": {
-      "tp": 3,
+      "tp": 4,
       "fp": 0,
       "fn": 0,
       "recall": 1.0,
@@ -37,13 +37,27 @@
       "precision": 1.0
     },
     "follow_up": {
-      "tp": 5,
+      "tp": 6,
       "fp": 0,
       "fn": 0,
       "recall": 1.0,
       "precision": 1.0
     },
     "warning_sign": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "procedure": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "instruction": {
       "tp": 3,
       "fp": 0,
       "fn": 0,
@@ -157,6 +171,27 @@
       "summary_grade": 6.6,
       "plan_status": "draft",
       "final_message": "Drafted 4 items with quotes from the transcript and left 1 question for staff.",
+      "false_positives": [],
+      "missed": []
+    },
+    {
+      "fixture": "006_ent_septoplasty_preop",
+      "expected": 9,
+      "predicted": 9,
+      "matched": 9,
+      "status": "done",
+      "steps": [
+        "get_soap_draft:ok",
+        "extract_items:ok",
+        "verify_quotes:ok",
+        "check_conflicts:ok",
+        "rewrite_summary:ok",
+        "propose_schedule:ok"
+      ],
+      "questions": 0,
+      "summary_grade": 5.1,
+      "plan_status": "draft",
+      "final_message": "Drafted 9 items with quotes from the transcript.",
       "false_positives": [],
       "missed": []
     }

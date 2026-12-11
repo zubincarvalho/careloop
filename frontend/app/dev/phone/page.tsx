@@ -89,6 +89,11 @@ function Phone() {
               >
                 {m.body}
               </div>
+              {m.author?.startsWith("bot_") && (
+                <div data-testid="bot-label" className="-mt-1 mb-2 ml-1 text-[11px] text-mute">
+                  Care plan assistant · {m.author === "bot_claude" ? "checked against your plan" : "quoted from your plan"}
+                </div>
+              )}
             </div>
           );
         })}

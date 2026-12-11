@@ -22,7 +22,9 @@ from app.services.extraction import quote_in_note  # noqa: E402
 MATCH_THRESHOLD = 70
 RECALL_TARGET = 0.95
 PRECISION_TARGET = 0.90
-TYPES = ["medication", "test", "referral", "follow_up", "warning_sign"]
+TYPES = [
+    "medication", "test", "referral", "follow_up", "warning_sign", "procedure", "instruction",
+]
 RESULTS = ROOT / "evals" / "results.json"
 
 

@@ -91,6 +91,9 @@ class MessageLog(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime)
     needs_staff_reply: Mapped[bool] = mapped_column(Boolean, default=False)
     triage: Mapped[str | None] = mapped_column(String(16), nullable=True)  # inbound only
+    # Outbound only: template (fixed text), bot_rules (plan text quoted by code) or
+    # bot_claude (worded by Claude and checked against the plan). Null means template.
+    author: Mapped[str | None] = mapped_column(String(16), nullable=True)
 
 
 class DevClock(Base):
@@ -156,7 +159,7 @@ class StaffAlert(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     patient_id: Mapped[int] = mapped_column(ForeignKey("patients.id"))
     message_id: Mapped[int | None] = mapped_column(ForeignKey("message_log.id"), nullable=True)
-    kind: Mapped[str] = mapped_column(String(24))  # warning_sign
+    kind: Mapped[str] = mapped_column(String(24))  # warning_sign | needs_visit
     detail: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime)
     resolved: Mapped[bool] = mapped_column(Boolean, default=False)

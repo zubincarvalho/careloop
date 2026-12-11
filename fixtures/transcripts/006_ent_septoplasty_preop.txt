@@ -1,0 +1,15 @@
+Doctor: Thanks for coming in to plan your surgery.
+Patient: I still can't breathe well through my nose, mostly on the left.
+Doctor: The exam shows the septum is bent to the left and blocking the airway.
+Doctor: We will do a septoplasty in three weeks.
+Patient: What do I need to do before then?
+Doctor: Get a basic metabolic panel blood test within one week.
+Doctor: Stop taking aspirin seven days before the surgery.
+Doctor: Do not eat or drink anything after midnight the night before surgery.
+Patient: Okay. And after?
+Doctor: Use saline spray in each nostril four times a day after surgery.
+Doctor: No heavy lifting or bending over for two weeks after surgery.
+Doctor: Do not blow your nose for one week after surgery.
+Doctor: I will see you one week after surgery to check healing.
+Doctor: Call us or go to the emergency room for heavy bleeding, fever over 101, or trouble breathing.
+Patient: Got it, thank you.

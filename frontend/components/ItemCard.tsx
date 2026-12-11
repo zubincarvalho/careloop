@@ -11,6 +11,9 @@ function meta(item: Item): string {
   let text: string;
   if (item.type === "warning_sign") text = "No reminder";
   else if (item.type === "medication") text = item.frequency ? capitalize(item.frequency) : "As directed";
+  else if (item.type === "procedure") text = item.due_date ? `On ${shortDate(item.due_date)}` : "No date";
+  else if (item.type === "instruction")
+    text = item.due_date ? `Until ${shortDate(item.due_date)}` : "No end date";
   else text = item.due_date ? `Due ${shortDate(item.due_date)}` : "No due date";
   return item.edited ? `${text} · edited` : text;
 }

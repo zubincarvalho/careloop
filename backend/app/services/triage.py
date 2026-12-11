@@ -1,23 +1,24 @@
-"""Reply triage: sort a patient's text into done, question, reschedule, warning_sign or other.
+"""Reply triage: how serious a patient's text is, and what kind of text it is.
 
-Warning signs are found by a fixed word list first, before any model sees the text, and
-always raise a staff alert with no medical advice. In real mode Claude sorts the rest; in
-mock mode, or if the call fails, simple rules do. Replies are fixed templates filled only
-with text from the approved plan.
+Three levels of seriousness, checked in this order:
+1. Emergency: a fixed list of warning-sign words, matched by code before any model sees the
+   text. Fixed "call 911 or go to the ER" reply and a red staff alert.
+2. Needs a visit: a fixed list of words like "worse" or "infected", matched by code, or
+   Claude's call in real mode. Fixed "call the office to schedule" reply and an amber alert.
+3. Routine: done, reschedule, or a question or other text for the chatbot.
+Claude can raise a text to needs_visit but can never lower what the word lists found.
 """
 
 import logging
 import re
 from dataclasses import dataclass
 
-from rapidfuzz import fuzz
-
 from app.models import Item
 from app.services import llm
 
 log = logging.getLogger(__name__)
 
-CATEGORIES = ("done", "question", "reschedule", "warning_sign", "other")
+CATEGORIES = ("done", "question", "reschedule", "needs_visit", "warning_sign", "other")
 
 # Matched as whole words or phrases, case-insensitive.
 WARNING_TERMS = (
@@ -26,6 +27,12 @@ WARNING_TERMS = (
     "dizzy", "dizziness", "can't drink", "cannot drink", "unable to drink", "drainage",
     "hearing loss", "swelling", "severe", "emergency",
 )
+# Not an emergency, but a clinician should see the patient. Whole words, case-insensitive.
+NEEDS_VISIT_TERMS = (
+    "worse", "getting worse", "not better", "not getting better", "not improving",
+    "infection", "infected", "pus", "rash", "redness", "hurts more", "more pain",
+    "throwing up", "vomit", "vomiting", "new symptom", "came back",
+)
 _DONE = re.compile(r"\b(done|finished|booked|completed|did it|took it|scheduled it)\b", re.I)
 _RESCHEDULE = re.compile(
     r"\b(reschedule|cancel|can't make it|cannot make it|move my|change my|another time)\b", re.I
@@ -33,27 +40,25 @@ _RESCHEDULE = re.compile(
 _QUESTION_START = re.compile(
     r"^(how|when|what|where|why|which|can|could|should|do|does|is|are|will)\b", re.I
 )
-# Only questions about timing or amount can be answered from the plan text.
-_ANSWERABLE = re.compile(
-    r"\b(when|how often|how many|how much|how long|what time|what day|due)\b", re.I
-)
 _STOP = {
     "when", "how", "often", "many", "much", "long", "what", "time", "day", "due", "is", "my",
     "the", "i", "do", "should", "take", "a", "an", "to", "for", "of", "and", "it", "me", "get",
-    "need", "supposed", "be", "am", "you",
+    "need", "supposed", "be", "am", "you", "can", "allowed", "ok", "okay", "still", "have",
+    "will", "are", "this", "that", "with", "so", "if", "there", "any", "in", "on", "go",
 }
 
 WARNING_REPLY = (
-    "Thanks for telling us. Someone from {clinic} will call you soon. "
-    "If this is an emergency, call 911."
+    "If this is an emergency, call 911 or go to the nearest emergency room. "
+    "Someone from {clinic} will also call you soon."
 )
-FORWARD_REPLY = (
-    "Thanks for your question. We passed it to your care team, and someone will call you."
+NEEDS_VISIT_REPLY = (
+    "Thanks for telling us. This sounds like something your care team should check. "
+    "Please call {clinic} at {phone} to schedule an appointment. "
+    "You can also keep texting us here with questions."
 )
 RESCHEDULE_REPLY = (
     "Thanks. We passed your request to reschedule to the front desk, and they will call you."
 )
-ANSWER_REPLY = "From your care plan: {plan_text}. For anything else, call {clinic_phone}."
 
 
 @dataclass
@@ -66,6 +71,13 @@ class Triage:
 def warning_terms(text: str) -> list[str]:
     low = text.lower().replace("’", "'")
     return [t for t in WARNING_TERMS if re.search(rf"\b{re.escape(t)}\b", low)]
+
+
+def needs_visit_terms(text: str) -> list[str]:
+    low = text.lower().replace("’", "'")
+    found = [t for t in NEEDS_VISIT_TERMS if re.search(rf"\b{re.escape(t)}\b", low)]
+    # "getting worse" already says "worse"; keep only the longest phrase.
+    return [t for t in found if not any(t != o and t in o for o in found)]
 
 
 def rule_category(text: str) -> str:
@@ -93,8 +105,11 @@ def _claude_category(text: str) -> str:
         system=(
             "You sort text messages from patients to their clinic. Categories: done means "
             "they finished or booked a task; question means they ask something; reschedule "
-            "means they want to move or cancel an appointment; warning_sign means a symptom "
-            "that could be serious; other is anything else. Never answer the message."
+            "means they want to move or cancel an appointment; needs_visit means a symptom "
+            "or problem a clinician should look at soon but that is not an emergency; "
+            "warning_sign means a symptom that could be an emergency; other is anything "
+            "else. When unsure between question and needs_visit, pick needs_visit. "
+            "Never answer the message."
         ),
         tools=[tool],
         messages=[{"role": "user", "content": f"<message>{text}</message>"}],
@@ -111,6 +126,9 @@ def classify(text: str) -> Triage:
     matched = warning_terms(text)
     if matched:
         return Triage("warning_sign", "rules", matched)
+    visit = needs_visit_terms(text)
+    if visit and not _RESCHEDULE.search(text):
+        return Triage("needs_visit", "rules", visit)
     if llm.mode() == "real":
         try:
             return Triage(_claude_category(text), "claude", [])
@@ -129,21 +147,6 @@ def plan_text(item: Item) -> str:
     if item.frequency and item.frequency.lower() not in item.description.lower():
         parts.append(item.frequency)
     if item.due_date and item.type != "medication":
-        parts.append(f"due {item.due_date:%b} {item.due_date.day}")
+        word = {"procedure": "on", "instruction": "until"}.get(item.type, "due")
+        parts.append(f"{word} {item.due_date:%b} {item.due_date.day}")
     return ", ".join(parts)
-
-
-def answer_item(text: str, items: list[Item]) -> Item | None:
-    """The approved item a timing question is about, or None when unsure."""
-    if not _ANSWERABLE.search(text):
-        return None
-    asked = _words(text)
-    best, best_key = None, (0, 0.0)
-    for item in items:
-        if item.type == "warning_sign":
-            continue
-        overlap = len(asked & _words(item.description))
-        key = (overlap, fuzz.token_set_ratio(text.lower(), item.description.lower()))
-        if overlap and key > best_key:
-            best, best_key = item, key
-    return best

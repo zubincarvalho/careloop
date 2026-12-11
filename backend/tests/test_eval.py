@@ -63,5 +63,5 @@ def test_transcript_eval_harness_passes_in_mock_mode(monkeypatch, tmp_path):
     monkeypatch.setattr(mod, "RESULTS", tmp_path / "t.json")
     assert mod.main() == 0
     out = json.loads((tmp_path / "t.json").read_text())
-    assert out["transcripts"] == 5 and out["recall"] == 1.0 and out["agent_mode"] == "replay"
+    assert out["transcripts"] == 6 and out["recall"] == 1.0 and out["agent_mode"] == "replay"
     assert all(f["plan_status"] == "draft" for f in out["per_fixture"])

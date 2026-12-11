@@ -1,7 +1,7 @@
 {
   "mode": "mock",
   "model": null,
-  "run_at": "2026-12-11T02:59:15+00:00",
+  "run_at": "2026-12-11T04:32:35+00:00",
   "fixtures": 12,
   "recall": 1.0,
   "precision": 1.0,
@@ -45,6 +45,20 @@
     },
     "warning_sign": {
       "tp": 9,
+      "fp": 0,
+      "fn": 0,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "procedure": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "instruction": {
+      "tp": 0,
       "fp": 0,
       "fn": 0,
       "recall": 1.0,

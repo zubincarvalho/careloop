@@ -7,7 +7,7 @@ CareLoop turns a physician's visit note into a staff-approved care plan, sends t
 1. **Synthetic data only.** Never read, request, generate from, or commit real patient data. All notes live in `fixtures/` and are invented. Fake phone numbers use the `+1555010xxxx` range only. Fake emails use `@example.com` only.
 2. **Nothing reaches a patient without staff approval.** Any code path that sends or shows patient-facing text must check `plan.status == "approved"`. There is a test for this; never weaken it.
 3. **Do not edit `fixtures/expected/`** to make the eval pass. If a label looks wrong, stop and tell Zubin.
-4. **Reminder text is templated, never LLM-generated.** Only the extraction and summary services call the LLM.
+4. **Reminder text is templated, never LLM-generated.** Reminders, escalation replies and every other fixed message are templates. The one exception is the SMS chatbot's answer to a routine question: Claude may word it, but only from the approved plan, and code checks it against the cited plan items before it is sent, falling back to quoted plan text. Serious texts never reach the chatbot. The LLM callers are extraction, summary, the visit agent, reply triage and the chatbot. Approved by Zubin on 2026-12-10.
 5. Keep code simple and readable. No premature abstraction, no clever optimizations.
 6. After finishing each task in `BACKLOG.md`, update its status there and append a short entry to `DEVLOG.md`.
 
@@ -90,7 +90,7 @@ careloop/
 - `Reminder`: id, item_id, send_at, sent_at, body
 - `MessageLog`: id, patient_id, direction `out` or `in`, body, created_at
 
-Item `type` is one of `medication`, `test`, `referral`, `follow_up`, `warning_sign`.
+Item `type` is one of `medication`, `test`, `referral`, `follow_up`, `warning_sign`, `procedure`, `instruction`. Only the first four are tasks the patient marks done. A `procedure` is a booked surgery or procedure on its `due_date`. An `instruction` is a do or don't, with `due_date` as the day it ends or applies. Note extraction still uses only the first five types; the visit agent uses all seven.
 
 ## LLM services
 
@@ -140,10 +140,19 @@ On approve, create reminders from fixed templates:
 - test or referral: 2 days after approval, then 2 days before due date, "Time to schedule your {description}. Reply DONE once it is booked."
 - follow_up: 7 days before due date.
 - warning_sign: no reminder; shown in the summary only.
+- medication with a later start, such as after surgery: daily reminders start on its `due_date`. A medication with no frequency but a date, such as "stop aspirin 7 days before surgery", gets one reminder that day.
+- procedure: 7 days and 1 day before, "Reminder from your care team: your {description} is on {date}. Text us here if you have questions."
+- instruction: the day after approval, then the day before its `due_date`, or 3 days after approval if it has none. "Reminder from your care team: {description}. Text us here if you have questions."
 
 `POST /dev/run-reminders` takes an optional `now` timestamp, sends every reminder with `send_at <= now` through the SMS sender, and marks overdue items. This lets the demo fast-forward time.
 
-Inbound SMS: `DONE` marks the oldest pending non-medication item done, or the latest medication reminder done. Any other text is stored and flagged on the dashboard as "needs staff reply".
+Inbound SMS: `DONE` marks the oldest pending non-medication item done, or the latest medication reminder done. Other texts go through three levels, in `services/triage.py`:
+
+1. **Emergency.** Warning-sign words, matched by code before any model. Fixed "call 911 or go to the ER, the clinic will call you" reply and a red dashboard alert.
+2. **Needs a visit.** Words like "worse" or "infected", matched by code, or Claude's call in real mode. Fixed "call the office to schedule an appointment, or keep texting us" reply and an amber alert. Claude can raise a text to this level but never lower it.
+3. **Routine.** Reschedule requests get a fixed reply and a staff flag. Questions go to the chatbot in `services/chatbot.py`, which answers only from the approved plan. If the plan doesn't answer it, the patient gets a fixed "passed to your care team" reply and the text is flagged. The patient can keep texting the chatbot after an escalation.
+
+Outbound messages record their `author`: `template`, `bot_rules` for plan text quoted by code, or `bot_claude` for a Claude reply that passed the grounding check.
 
 ## Commands
 
@@ -202,7 +211,7 @@ CareLoop also takes a visit conversation instead of a finished note. The pipelin
   - Every tool call is saved to `AgentStep` and streamed at `GET /visits/{id}/events`.
   - With `LLM_MODE=mock`, the agent replays `fixtures/agent_runs/`. A file with `"source": "scripted"` is a fixed sequence built from the expected items, not Claude output. Replace it with `scripts/record_agent_run.py --real` once an API key is available.
 - **The agent only drafts.** Plans it writes stay `draft`. Its questions go to `StaffQuestion`, and approval is refused until every question is answered. The approval guard test still applies.
-- **LLM callers.** The visit agent and reply triage call Claude, alongside extraction and summary. None of them writes SMS text. Every outbound message is still a fixed template, plus text from the approved plan.
+- **LLM callers.** The visit agent, reply triage and the SMS chatbot call Claude, alongside extraction and summary. Only the chatbot writes SMS text, under the limits in rule 4. Every other outbound message is a fixed template, plus text from the approved plan.
 - **Transcripts.** `fixtures/transcripts/NNN_slug.txt` uses `Doctor:` and `Patient:` lines. Each has a `NNN_slug.expected.json` in the same format as `fixtures/expected/`.
 
 ## Writing style for docs

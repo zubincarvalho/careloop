@@ -1,0 +1,11 @@
+[
+  {"type": "procedure", "description": "septoplasty", "due_in_days": 21, "frequency": null},
+  {"type": "test", "description": "basic metabolic panel blood test", "due_in_days": 7, "frequency": null},
+  {"type": "medication", "description": "stop aspirin 7 days before surgery", "due_in_days": 14, "frequency": null},
+  {"type": "instruction", "description": "nothing to eat or drink after midnight the night before surgery", "due_in_days": 21, "frequency": null},
+  {"type": "medication", "description": "saline spray each nostril four times a day after surgery", "due_in_days": 21, "frequency": "four times a day"},
+  {"type": "instruction", "description": "no heavy lifting or bending over for 2 weeks after surgery", "due_in_days": 35, "frequency": null},
+  {"type": "instruction", "description": "do not blow your nose for 1 week after surgery", "due_in_days": 28, "frequency": null},
+  {"type": "follow_up", "description": "visit 1 week after surgery to check healing", "due_in_days": 28, "frequency": null},
+  {"type": "warning_sign", "description": "heavy bleeding, fever over 101, or trouble breathing", "due_in_days": null, "frequency": null}
+]

@@ -11,7 +11,7 @@ import {
   replyDone,
   resetDemo,
 } from "./flow";
-import { answerAndApprove, feverAlert, reminderOnPhone, replayVisit } from "./visit_flow";
+import { answerAndApprove, chatbotAndVisitAlert, feverAlert, reminderOnPhone, replayVisit } from "./visit_flow";
 
 const OUT = path.resolve(__dirname, "../../docs/screenshots");
 
@@ -42,5 +42,6 @@ test("capture visit agent screenshots", async ({ page }) => {
   await replayVisit(page, shot);
   await answerAndApprove(page, shot);
   await reminderOnPhone(page);
+  await chatbotAndVisitAlert(page, shot);
   await feverAlert(page, shot);
 });

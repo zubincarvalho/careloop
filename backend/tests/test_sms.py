@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from app.services import triage
+from app.services import chatbot
 from app.services.clock import set_now
 from app.services.reminders import send_due
 from tests.test_patient import approved_plan
@@ -59,7 +59,8 @@ def test_other_text_is_flagged_for_staff(client, db):
     assert len(msgs) == before + 2
     assert msgs[-2]["direction"] == "in"
     assert msgs[-2]["body"] == "Can I get the CT at another clinic?"
-    assert msgs[-1]["body"] == triage.FORWARD_REPLY
+    assert msgs[-1]["body"] == chatbot.not_found().text
+    assert msgs[-1]["author"] == "template"
     assert client.get("/dashboard").json()["totals"]["replies_needing_staff"] == 1
 
 

@@ -6,6 +6,8 @@ export const TYPE_LABEL: Record<ItemType, string> = {
   referral: "Referral",
   follow_up: "Follow-up",
   warning_sign: "Warning sign",
+  procedure: "Procedure",
+  instruction: "Do / don't",
 };
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];

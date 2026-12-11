@@ -5,7 +5,12 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-ItemType = Literal["medication", "test", "referral", "follow_up", "warning_sign"]
+ItemType = Literal[
+    "medication", "test", "referral", "follow_up", "warning_sign", "procedure", "instruction"
+]
+# Things the patient does and marks done. Procedures are scheduled for them, instructions are
+# rules to follow, warning signs are for the summary: none of those count as tasks.
+TASK_TYPES = ("medication", "test", "referral", "follow_up")
 
 
 class ExtractedItem(BaseModel):

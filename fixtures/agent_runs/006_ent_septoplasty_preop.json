@@ -1,0 +1,110 @@
+{
+ "transcript": "006_ent_septoplasty_preop",
+ "transcript_key": "b2b28a18cabbfd66",
+ "source": "scripted",
+ "note": "Fixed tool sequence built from the expected items, not a recorded Claude run.",
+ "calls": [
+  {
+   "tool": "get_soap_draft",
+   "input": {
+    "router": "viterbi"
+   }
+  },
+  {
+   "tool": "extract_items",
+   "input": {
+    "items": [
+     {
+      "type": "procedure",
+      "description": "septoplasty",
+      "due_in_days": 21,
+      "frequency": null,
+      "source_quote": "We will do a septoplasty in three weeks.",
+      "source_line": 3
+     },
+     {
+      "type": "test",
+      "description": "basic metabolic panel blood test",
+      "due_in_days": 7,
+      "frequency": null,
+      "source_quote": "Get a basic metabolic panel blood test within one week.",
+      "source_line": 5
+     },
+     {
+      "type": "medication",
+      "description": "stop aspirin 7 days before surgery",
+      "due_in_days": 14,
+      "frequency": null,
+      "source_quote": "Stop taking aspirin seven days before the surgery.",
+      "source_line": 6
+     },
+     {
+      "type": "instruction",
+      "description": "nothing to eat or drink after midnight the night before surgery",
+      "due_in_days": 21,
+      "frequency": null,
+      "source_quote": "Do not eat or drink anything after midnight the night before surgery.",
+      "source_line": 7
+     },
+     {
+      "type": "medication",
+      "description": "saline spray each nostril four times a day after surgery",
+      "due_in_days": 21,
+      "frequency": "four times a day",
+      "source_quote": "Use saline spray in each nostril four times a day after surgery.",
+      "source_line": 9
+     },
+     {
+      "type": "instruction",
+      "description": "no heavy lifting or bending over for 2 weeks after surgery",
+      "due_in_days": 35,
+      "frequency": null,
+      "source_quote": "No heavy lifting or bending over for two weeks after surgery.",
+      "source_line": 10
+     },
+     {
+      "type": "instruction",
+      "description": "do not blow your nose for 1 week after surgery",
+      "due_in_days": 28,
+      "frequency": null,
+      "source_quote": "Do not blow your nose for one week after surgery.",
+      "source_line": 11
+     },
+     {
+      "type": "follow_up",
+      "description": "visit 1 week after surgery to check healing",
+      "due_in_days": 28,
+      "frequency": null,
+      "source_quote": "I will see you one week after surgery to check healing.",
+      "source_line": 12
+     },
+     {
+      "type": "warning_sign",
+      "description": "heavy bleeding, fever over 101, or trouble breathing",
+      "due_in_days": null,
+      "frequency": null,
+      "source_quote": "Call us or go to the emergency room for heavy bleeding, fever over 101, or trouble breathing.",
+      "source_line": 13
+     }
+    ]
+   }
+  },
+  {
+   "tool": "verify_quotes",
+   "input": {}
+  },
+  {
+   "tool": "check_conflicts",
+   "input": {}
+  },
+  {
+   "tool": "rewrite_summary",
+   "input": {}
+  },
+  {
+   "tool": "propose_schedule",
+   "input": {}
+  }
+ ],
+ "final_text": "Drafted 9 items with quotes from the transcript."
+}

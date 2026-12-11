@@ -14,12 +14,17 @@ const TARGET_GRADE = 6;
 function plannedTiming(item: Item): string {
   switch (item.type) {
     case "medication":
-      return item.frequency ? "Daily 9:00 AM · 7 days" : "No reminder, no frequency";
+      if (item.frequency) return "Daily 9:00 AM · 7 days from its start";
+      return item.due_date ? "One reminder on its date" : "No reminder, no frequency";
     case "test":
     case "referral":
       return item.due_date ? "2 days after approval, 2 days before due" : "2 days after approval";
     case "follow_up":
       return item.due_date ? "7 days before due" : "No reminder, no due date";
+    case "procedure":
+      return item.due_date ? "7 days and 1 day before" : "No reminder, no date";
+    case "instruction":
+      return item.due_date ? "Day after approval, day before it ends" : "Day after approval and 3 days after";
     default:
       return "Summary only";
   }

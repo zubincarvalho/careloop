@@ -85,6 +85,27 @@ export default function PatientPage() {
             </button>
           );
         })}
+        {plan.procedures.length > 0 && (
+          <div data-testid="procedures" className="mb-3 mt-4 rounded-[10px] bg-[#e0f2fe] p-3 text-[14px] text-[#075985]">
+            <b>Your procedure</b>
+            {plan.procedures.map((p) => (
+              <div key={p.id}>
+                {capitalize(p.description)}
+                {p.due_date && ` · ${shortDate(p.due_date)}`}
+              </div>
+            ))}
+          </div>
+        )}
+        {plan.instructions.length > 0 && (
+          <div data-testid="instructions" className="mb-3 rounded-[10px] border border-line p-3 text-[14px]">
+            <b>Do and don&apos;t</b>
+            <ul className="ml-4 mt-1 list-disc">
+              {plan.instructions.map((rule) => (
+                <li key={rule}>{capitalize(rule)}</li>
+              ))}
+            </ul>
+          </div>
+        )}
         {plan.warning_signs.length > 0 && (
           <div className="rounded-[10px] bg-badbg p-3 text-[13.5px] leading-[1.45] text-[#7f1d1d]">
             <b>Go to the ER if you have:</b>

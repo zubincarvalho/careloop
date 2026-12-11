@@ -18,6 +18,13 @@ WELCOME = "{clinic}: your care plan is ready. View it here: {url}"
 FOLLOW_UP = (
     "Reminder from your care team: {description}, around {due}. Reply DONE once it is booked."
 )
+PROCEDURE = (
+    "Reminder from your care team: your {description} is on {due}. "
+    "Text us here if you have questions."
+)
+INSTRUCTION = "Reminder from your care team: {description}. Text us here if you have questions."
+PROCEDURE_DAYS_BEFORE = (7, 1)
+INSTRUCTION_DAYS_AFTER = (1, 3)  # used when the instruction has no end date
 
 
 def _at_nine(day: date) -> datetime:
@@ -42,9 +49,15 @@ def _item_reminders(item: Item, approved_at: datetime) -> list[Reminder]:
     start = approved_at.date()
     times: list[tuple[datetime, str]] = []
     if item.type == "medication" and item.frequency:
-        first = start if _at_nine(start) > approved_at else start + timedelta(days=1)
+        # A medicine that starts later, such as after surgery, is reminded from that day.
+        begin = max(start, item.due_date) if item.due_date else start
+        first = begin if _at_nine(begin) > approved_at else begin + timedelta(days=1)
         body = MEDICATION.format(description=desc)
         times = [(_at_nine(first + timedelta(days=d)), body) for d in range(MEDICATION_DAYS)]
+    elif item.type == "medication" and item.due_date:
+        # No frequency, such as "stop aspirin 7 days before surgery": one reminder that day.
+        body = INSTRUCTION.format(description=lower_first(item.description.rstrip(".")))
+        times = [(_at_nine(item.due_date), body)]
     elif item.type in ("test", "referral"):
         body = SCHEDULE.format(description=desc)
         times = [(_at_nine(start + timedelta(days=2)), body)]
@@ -54,6 +67,19 @@ def _item_reminders(item: Item, approved_at: datetime) -> list[Reminder]:
         due = f"{item.due_date:%b} {item.due_date.day}"
         body = FOLLOW_UP.format(description=desc, due=due)
         times = [(_at_nine(item.due_date - timedelta(days=7)), body)]
+    elif item.type == "procedure" and item.due_date:
+        due = f"{item.due_date:%b} {item.due_date.day}"
+        body = PROCEDURE.format(description=desc, due=due)
+        times = [(_at_nine(item.due_date - timedelta(days=d)), body) for d in PROCEDURE_DAYS_BEFORE]
+    elif item.type == "instruction":
+        # The day after approval, then the day before it ends or applies, for example the
+        # last day of "no lifting for 2 weeks" or the day before surgery.
+        body = INSTRUCTION.format(description=lower_first(item.description.rstrip(".")))
+        times = [(_at_nine(start + timedelta(days=1)), body)]
+        if item.due_date:
+            times.append((_at_nine(item.due_date - timedelta(days=1)), body))
+        else:
+            times.append((_at_nine(start + timedelta(days=INSTRUCTION_DAYS_AFTER[1])), body))
     # warning_sign: summary only, no reminder
 
     seen: set[datetime] = set()

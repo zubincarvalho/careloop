@@ -69,13 +69,41 @@ export async function reminderOnPhone(page: Page) {
   await expect(page.getByTestId("sms-in").filter({ hasText: CT_REMINDER })).toBeVisible();
 }
 
+async function text(page: Page, body: string) {
+  await expect(page.getByTestId("sms-in").first()).toBeVisible(); // thread loaded
+  const before = await page.getByTestId("sms-in").count();
+  await page.getByLabel("Reply").fill(body);
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.getByTestId("sms-in")).toHaveCount(before + 1);
+}
+
+/** Routine question: the chatbot quotes the plan. Worse symptoms: a fixed "call to schedule". */
+export async function chatbotAndVisitAlert(page: Page, shot: Shot = noShot) {
+  await page.setViewportSize({ width: 390, height: 560 });
+  await text(page, "When is my CT due?");
+  await expect(page.getByTestId("sms-in").last()).toHaveText(/^From your care plan: CT .*due Nov \d+\.$/);
+  await expect(page.getByTestId("bot-label").last()).toHaveText("Care plan assistant · quoted from your plan");
+  await text(page, "My nose is getting worse");
+  await expect(page.getByTestId("sms-in").last()).toHaveText(
+    "Thanks for telling us. This sounds like something your care team should check. " +
+      "Please call Sample ENT Clinic at (555) 010-0100 to schedule an appointment. " +
+      "You can also keep texting us here with questions.",
+  );
+  await shot("visit_phone_chat", page);
+  await page.setViewportSize({ width: 1200, height: 700 });
+  await page.goto("/");
+  await expect(page.getByTestId("visit-alert")).toContainText("Maria Lopez may need a visit");
+  await expect(page.getByTestId("visit-alert")).toContainText("“My nose is getting worse”");
+  await page.goto("/dev/phone?patient=1");
+}
+
 /** The patient texts a warning sign: a fixed reply, and a red alert on the dashboard. */
 export async function feverAlert(page: Page, shot: Shot = noShot) {
   await page.setViewportSize({ width: 390, height: 560 });
-  await page.getByLabel("Reply").fill("I have a fever");
-  await page.getByRole("button", { name: "Send" }).click();
+  await text(page, "I have a fever");
   await expect(page.getByTestId("sms-in").last()).toHaveText(
-    "Thanks for telling us. Someone from Sample ENT Clinic will call you soon. If this is an emergency, call 911.",
+    "If this is an emergency, call 911 or go to the nearest emergency room. " +
+      "Someone from Sample ENT Clinic will also call you soon.",
   );
   await shot("visit_phone_fever", page);
   await page.setViewportSize({ width: 1200, height: 700 });

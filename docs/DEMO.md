@@ -1,4 +1,4 @@
-# CareLoop visit agent demo, 3 minutes
+# CareLoop visit agent demo, about 3.5 minutes
 
 The pipeline: a synthetic visit conversation goes to the soapnote service, which routes each line to a SOAP section. The visit agent turns it into a draft care plan with a visible trace. Staff approve, and only then do templated reminders go out. Every patient, phone number and conversation in the demo is invented.
 
@@ -55,17 +55,29 @@ Type `Six weeks, around Dec 17`, click **Save answer**, then click **Approve and
 
 > "Two days later the CT reminder goes out. It's a fixed template, never written by the model."
 
-**2:30 · Warning sign.** On the phone, type `I have a fever` and press **Send**.
+**2:30 · Chatbot.** On the phone, send `When is my CT due?`.
 
-> "Texts that aren't DONE go to a small triage step. Warning-sign words are matched by code before any model sees them. The patient gets a fixed 'we will call you' reply and no medical advice."
+> "Routine questions go to a chatbot that can only answer from the plan staff approved. Here it quotes the plan. With a live key, Claude words the answer, and code checks every number, date and drug name against the plan before it's sent."
 
-Switch to the Dashboard and reload. A red alert appears at the top.
+Send `My nose is getting worse`.
 
-> "Staff see a red alert with the patient's words and number, and they call."
+> "Texts get one of three levels. This one is level two, needs a visit. Code catches words like 'worse', and the patient gets a fixed message to call and schedule. They can keep texting the chatbot afterwards."
 
-**2:50 · Close.**
+**2:55 · Warning sign.** Send `I have a fever`.
+
+> "Level one, an emergency. Warning-sign words are matched by code before any model sees them. The patient gets a fixed 'call 911 or go to the ER' reply and no medical advice."
+
+Switch to the Dashboard and reload. A red alert sits on top, with the amber one below.
+
+> "Staff see both alerts with the patient's words and number, and they call."
+
+**3:20 · Close.**
 
 > "Every step is visible, every item is quoted, and nothing reaches the patient without staff approval."
+
+## Optional: a surgery visit
+
+If there is time, replay **006_ent_septoplasty_preop** for another patient. The agent drafts the surgery as a procedure, the "nothing to eat after midnight" and "no heavy lifting" lines as do and don't items, and the saline spray with reminders that start on surgery day. After approval, the patient page shows "Your procedure" and a "Do and don't" list. On the phone, `Can I lift my kid?` gets the lifting rule quoted back.
 
 ## Fallbacks
 
@@ -85,7 +97,8 @@ Real screenshots from the Playwright run, in `docs/screenshots/`:
 - `visit_trace.png`: the routed transcript and the finished agent trace
 - `visit_compare.png`: Greedy next to Viterbi
 - `visit_review.png`: the review page with the agent question, source-line link and SOAP draft
+- `visit_phone_chat.png`: the chatbot quotes the plan, and "getting worse" gets the fixed "call to schedule" reply
 - `visit_phone_fever.png`: the patient texts "I have a fever" and gets the fixed reply
-- `visit_alert.png`: the red alert on the dashboard
+- `visit_alert.png`: the red and amber alerts on the dashboard
 
 Regenerate them with `make screenshots`.

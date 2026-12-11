@@ -5,7 +5,7 @@ from datetime import date
 import pytest
 
 from app.models import Item
-from app.services import triage
+from app.services import chatbot, triage
 from tests.test_patient import approved_plan
 from tests.test_sms import sms, thread
 
@@ -53,13 +53,13 @@ def _items():
     ]
 
 
-def test_answers_only_timing_questions_about_a_plan_item():
+def test_matches_questions_to_a_plan_item_only_when_sure():
     items = _items()
-    assert triage.answer_item("When is my CT due?", items).id == 1
-    assert triage.answer_item("How often do I use the fluticasone?", items).id == 2
-    assert triage.answer_item("Can I get the CT somewhere else?", items) is None
-    assert triage.answer_item("When should I worry about fever?", items) is None
-    assert triage.answer_item("When is my MRI?", items) is None
+    assert chatbot.match_item("When is my CT due?", items).id == 1
+    assert chatbot.match_item("How often do I use the fluticasone?", items).id == 2
+    assert chatbot.match_item("Can I get the CT somewhere else?", items) is None
+    assert chatbot.match_item("When should I worry about fever?", items) is None
+    assert chatbot.match_item("When is my MRI?", items) is None
 
 
 def test_plan_text_uses_only_plan_fields():
@@ -88,6 +88,7 @@ def test_answerable_question_gets_plan_text_and_no_flag(client, db):
     sms(client, "When is my CT due?")
     reply = thread(client)[-1]["body"]
     assert reply.startswith("From your care plan: CT") and "due Nov" in reply
+    assert thread(client)[-1]["author"] == "bot_rules"
     assert client.get("/dashboard").json()["totals"]["replies_needing_staff"] == 0
 
 

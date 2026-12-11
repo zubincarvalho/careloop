@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.db import get_db
 from app.models import CarePlan, MessageLog, Note, Patient, StaffAlert
-from app.schemas import PatientOut
+from app.schemas import TASK_TYPES, PatientOut
 from app.services.clock import get_now
 from app.services.reminders import is_overdue
 
@@ -72,18 +72,21 @@ def dashboard(
                 if m.patient_id == patient.id
             ],
             "alerts": [
-                {"id": a.id, "detail": a.detail, "message": bodies.get(a.message_id),
+                {"id": a.id, "kind": a.kind, "detail": a.detail,
+                 "message": bodies.get(a.message_id),
                  "created_at": a.created_at}
                 for a in alerts
                 if a.patient_id == patient.id
             ],
         }
         if plan and plan.status == "approved":
-            tasks = [i for i in plan.items if i.type != "warning_sign"]
+            tasks = [i for i in plan.items if i.type in TASK_TYPES]
+            procedures = [i for i in plan.items if i.type == "procedure"]
             row["done"] = sum(i.status == "done" for i in tasks)
             row["total"] = len(tasks)
             upcoming = sorted(
-                (i for i in tasks if i.status == "pending" and i.due_date and i.due_date >= today),
+                (i for i in tasks + procedures
+                 if i.status == "pending" and i.due_date and i.due_date >= today),
                 key=lambda i: i.due_date,
             )
             nxt = next((i for i in upcoming if i.type != "medication"), None)

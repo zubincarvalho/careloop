@@ -211,16 +211,23 @@ def mock_extract(note_text: str) -> list[ExtractedItem]:
 
 def mock_summary(items: list[SummaryItem]) -> str:
     """Deterministic stand-in for the summary model. Real summaries come from Claude."""
-    steps = [i for i in items if i.type != "warning_sign"]
+    steps = [i for i in items if i.type not in ("warning_sign", "instruction")]
+    rules = [i for i in items if i.type == "instruction"]
     signs = [i for i in items if i.type == "warning_sign"]
     lines = ["Here is your plan from your visit."]
     if steps:
         lines.append("")
         for item in steps:
             when = ""
-            if item.due_date and item.type != "medication":
+            if item.due_date and item.type == "procedure":
+                when = f" It is on {item.due_date:%b} {item.due_date.day}."
+            elif item.due_date and item.type != "medication":
                 when = f" Do this by {item.due_date:%b} {item.due_date.day}."
             lines.append(f"• {item.description[0].upper()}{item.description[1:]}.{when}")
+    if rules:
+        lines.append("")
+        lines.append("Do and don't:")
+        lines += [f"• {r.description[0].upper()}{r.description[1:]}." for r in rules]
     if signs:
         lines.append("")
         lines.append(

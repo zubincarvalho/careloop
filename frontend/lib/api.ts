@@ -2,7 +2,14 @@
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
-export type ItemType = "medication" | "test" | "referral" | "follow_up" | "warning_sign";
+export type ItemType =
+  | "medication"
+  | "test"
+  | "referral"
+  | "follow_up"
+  | "warning_sign"
+  | "procedure"
+  | "instruction";
 
 export interface Patient {
   id: number;
@@ -116,6 +123,8 @@ export interface PatientPlan {
   now: string;
   summary_text: string;
   tasks: PatientTask[];
+  procedures: PatientTask[];
+  instructions: string[];
   warning_signs: string[];
 }
 
@@ -124,6 +133,8 @@ export interface SmsMessage {
   direction: "in" | "out";
   body: string;
   created_at: string;
+  /** Outbound only: fixed template, plan text quoted by code, or Claude checked against the plan. */
+  author: "template" | "bot_rules" | "bot_claude" | null;
 }
 
 export interface DashboardRow {
@@ -137,7 +148,13 @@ export interface DashboardRow {
   overdue: { item_id: number; description: string; due_date: string }[];
   needs_reply: boolean;
   replies: { id: number; body: string; created_at: string }[];
-  alerts: { id: number; detail: string; message: string | null; created_at: string }[];
+  alerts: {
+    id: number;
+    kind: "warning_sign" | "needs_visit";
+    detail: string;
+    message: string | null;
+    created_at: string;
+  }[];
 }
 
 export interface Dashboard {

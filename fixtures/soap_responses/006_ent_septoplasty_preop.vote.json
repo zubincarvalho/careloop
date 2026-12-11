@@ -1,0 +1,265 @@
+{
+ "key": "833756122dc7a23b",
+ "request": {
+  "utterances": [
+   {
+    "speaker": "Doctor",
+    "text": "Thanks for coming in to plan your surgery."
+   },
+   {
+    "speaker": "Patient",
+    "text": "I still can't breathe well through my nose, mostly on the left."
+   },
+   {
+    "speaker": "Doctor",
+    "text": "The exam shows the septum is bent to the left and blocking the airway."
+   },
+   {
+    "speaker": "Doctor",
+    "text": "We will do a septoplasty in three weeks."
+   },
+   {
+    "speaker": "Patient",
+    "text": "What do I need to do before then?"
+   },
+   {
+    "speaker": "Doctor",
+    "text": "Get a basic metabolic panel blood test within one week."
+   },
+   {
+    "speaker": "Doctor",
+    "text": "Stop taking aspirin seven days before the surgery."
+   },
+   {
+    "speaker": "Doctor",
+    "text": "Do not eat or drink anything after midnight the night before surgery."
+   },
+   {
+    "speaker": "Patient",
+    "text": "Okay. And after?"
+   },
+   {
+    "speaker": "Doctor",
+    "text": "Use saline spray in each nostril four times a day after surgery."
+   },
+   {
+    "speaker": "Doctor",
+    "text": "No heavy lifting or bending over for two weeks after surgery."
+   },
+   {
+    "speaker": "Doctor",
+    "text": "Do not blow your nose for one week after surgery."
+   },
+   {
+    "speaker": "Doctor",
+    "text": "I will see you one week after surgery to check healing."
+   },
+   {
+    "speaker": "Doctor",
+    "text": "Call us or go to the emergency room for heavy bleeding, fever over 101, or trouble breathing."
+   },
+   {
+    "speaker": "Patient",
+    "text": "Got it, thank you."
+   }
+  ],
+  "router": "vote",
+  "generate": false
+ },
+ "response": {
+  "routed": [
+   {
+    "index": 0,
+    "speaker": "Doctor",
+    "text": "Thanks for coming in to plan your surgery.",
+    "section": "S",
+    "probs": {
+     "S": 0.91,
+     "O": 0.0252,
+     "A": 0.0352,
+     "P": 0.0296
+    }
+   },
+   {
+    "index": 1,
+    "speaker": "Patient",
+    "text": "I still can't breathe well through my nose, mostly on the left.",
+    "section": "S",
+    "probs": {
+     "S": 0.763,
+     "O": 0.0277,
+     "A": 0.1613,
+     "P": 0.048
+    }
+   },
+   {
+    "index": 2,
+    "speaker": "Doctor",
+    "text": "The exam shows the septum is bent to the left and blocking the airway.",
+    "section": "S",
+    "probs": {
+     "S": 0.8121,
+     "O": 0.0185,
+     "A": 0.1287,
+     "P": 0.0407
+    }
+   },
+   {
+    "index": 3,
+    "speaker": "Doctor",
+    "text": "We will do a septoplasty in three weeks.",
+    "section": "S",
+    "probs": {
+     "S": 0.7288,
+     "O": 0.0249,
+     "A": 0.1666,
+     "P": 0.0797
+    }
+   },
+   {
+    "index": 4,
+    "speaker": "Patient",
+    "text": "What do I need to do before then?",
+    "section": "S",
+    "probs": {
+     "S": 0.702,
+     "O": 0.0297,
+     "A": 0.1582,
+     "P": 0.1101
+    }
+   },
+   {
+    "index": 5,
+    "speaker": "Doctor",
+    "text": "Get a basic metabolic panel blood test within one week.",
+    "section": "S",
+    "probs": {
+     "S": 0.8048,
+     "O": 0.0229,
+     "A": 0.0715,
+     "P": 0.1008
+    }
+   },
+   {
+    "index": 6,
+    "speaker": "Doctor",
+    "text": "Stop taking aspirin seven days before the surgery.",
+    "section": "S",
+    "probs": {
+     "S": 0.8973,
+     "O": 0.0297,
+     "A": 0.0116,
+     "P": 0.0614
+    }
+   },
+   {
+    "index": 7,
+    "speaker": "Doctor",
+    "text": "Do not eat or drink anything after midnight the night before surgery.",
+    "section": "S",
+    "probs": {
+     "S": 0.8761,
+     "O": 0.0328,
+     "A": 0.0135,
+     "P": 0.0776
+    }
+   },
+   {
+    "index": 8,
+    "speaker": "Patient",
+    "text": "Okay. And after?",
+    "section": "S",
+    "probs": {
+     "S": 0.9379,
+     "O": 0.0175,
+     "A": 0.0085,
+     "P": 0.0361
+    }
+   },
+   {
+    "index": 9,
+    "speaker": "Doctor",
+    "text": "Use saline spray in each nostril four times a day after surgery.",
+    "section": "S",
+    "probs": {
+     "S": 0.8953,
+     "O": 0.0321,
+     "A": 0.0116,
+     "P": 0.061
+    }
+   },
+   {
+    "index": 10,
+    "speaker": "Doctor",
+    "text": "No heavy lifting or bending over for two weeks after surgery.",
+    "section": "S",
+    "probs": {
+     "S": 0.7747,
+     "O": 0.0598,
+     "A": 0.0306,
+     "P": 0.1349
+    }
+   },
+   {
+    "index": 11,
+    "speaker": "Doctor",
+    "text": "Do not blow your nose for one week after surgery.",
+    "section": "S",
+    "probs": {
+     "S": 0.7839,
+     "O": 0.0334,
+     "A": 0.0259,
+     "P": 0.1567
+    }
+   },
+   {
+    "index": 12,
+    "speaker": "Doctor",
+    "text": "I will see you one week after surgery to check healing.",
+    "section": "S",
+    "probs": {
+     "S": 0.7831,
+     "O": 0.0369,
+     "A": 0.018,
+     "P": 0.162
+    }
+   },
+   {
+    "index": 13,
+    "speaker": "Doctor",
+    "text": "Call us or go to the emergency room for heavy bleeding, fever over 101, or trouble breathing.",
+    "section": "S",
+    "probs": {
+     "S": 0.7168,
+     "O": 0.0475,
+     "A": 0.0231,
+     "P": 0.2126
+    }
+   },
+   {
+    "index": 14,
+    "speaker": "Patient",
+    "text": "Got it, thank you.",
+    "section": "S",
+    "probs": {
+     "S": 0.7525,
+     "O": 0.0369,
+     "A": 0.0309,
+     "P": 0.1797
+    }
+   }
+  ],
+  "sections": {
+   "S": "Thanks for coming in to plan your surgery. I still can't breathe well through my nose, mostly on the left. The exam shows the septum is bent to the left and blocking the airway. We will do a septoplasty in three weeks. What do I need to do before then? Get a basic metabolic panel blood test within one week. Stop taking aspirin seven days before the surgery. Do not eat or drink anything after midnight the night before surgery. Okay. And after? Use saline spray in each nostril four times a day after surgery. No heavy lifting or bending over for two weeks after surgery. Do not blow your nose for one week after surgery. I will see you one week after surgery to check healing. Call us or go to the emergency room for heavy bleeding, fever over 101, or trouble breathing. Got it, thank you.",
+   "O": "",
+   "A": "",
+   "P": ""
+  },
+  "router": "vote",
+  "settings": {
+   "alpha": 0.5,
+   "mu": null
+  },
+  "timing_ms": 0.9
+ }
+}

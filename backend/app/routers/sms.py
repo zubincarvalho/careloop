@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from app.config import settings
 from app.db import get_db
 from app.models import CarePlan, Item, MessageLog, Note, Patient, Reminder, StaffAlert
-from app.services import triage
+from app.services import chatbot, triage
 from app.services.clock import get_now
 from app.services.reminders import task_phrase
 from app.services.sms import send_plan_message
@@ -71,39 +71,56 @@ def inbound_sms(
         inbound.triage = "done"
         return _mark_done(db, patient, inbound, now)
 
+    history = _thread(db, patient)
     result = triage.classify(text)
     inbound.triage = result.category
     items = _approved_items(db, patient)
     plan = items[0].plan if items else None
-    reply = None
+    reply, author = None, "template"
     if result.category == "warning_sign":
+        # Level 1, emergency: fixed reply and a red alert. No model writes anything.
         inbound.needs_staff_reply = True
-        db.flush()
-        db.add(StaffAlert(patient_id=patient.id, message_id=inbound.id, kind="warning_sign",
-                          detail=f"Possible warning sign: {', '.join(result.matched) or 'flagged'}",
-                          created_at=now))
+        _alert(db, patient, inbound, "warning_sign", "Possible warning sign", result, now)
         reply = triage.WARNING_REPLY.format(clinic=settings.clinic_name)
+    elif result.category == "needs_visit":
+        # Level 2, needs a visit: fixed "call to schedule" reply and an amber alert.
+        _alert(db, patient, inbound, "needs_visit", "May need a visit", result, now)
+        reply = triage.NEEDS_VISIT_REPLY.format(clinic=settings.clinic_name,
+                                                phone=chatbot._phone(settings.clinic_phone))
     elif result.category == "done":
         return _mark_done(db, patient, inbound, now)
-    elif result.category == "question":
-        item = triage.answer_item(text, items)
-        if item is not None:
-            reply = triage.ANSWER_REPLY.format(plan_text=triage.plan_text(item),
-                                               clinic_phone=settings.clinic_phone)
-        else:
-            inbound.needs_staff_reply = True
-            reply = triage.FORWARD_REPLY
     elif result.category == "reschedule":
         inbound.needs_staff_reply = True
         reply = triage.RESCHEDULE_REPLY
+    elif plan is not None:
+        # Level 3, routine: the chatbot answers from the approved plan only.
+        bot = chatbot.answer(text, items, history)
+        reply = bot.text
+        author = f"bot_{bot.source}" if bot.found else "template"
+        inbound.needs_staff_reply = not bot.found
     else:
         inbound.needs_staff_reply = True
     if reply and plan is not None:
-        send_plan_message(db, plan, reply, now)
+        send_plan_message(db, plan, reply, now).author = author
     else:
         reply = None
     db.commit()
     return _twiml(reply)
+
+
+def _thread(db: Session, patient: Patient) -> list[MessageLog]:
+    return list(db.scalars(
+        select(MessageLog).where(MessageLog.patient_id == patient.id)
+        .order_by(MessageLog.created_at, MessageLog.id)
+    ).all())
+
+
+def _alert(db: Session, patient: Patient, inbound: MessageLog, kind: str, label: str,
+           result: triage.Triage, now) -> None:
+    db.flush()
+    words = ", ".join(result.matched) or f"flagged by {result.source}"
+    db.add(StaffAlert(patient_id=patient.id, message_id=inbound.id, kind=kind,
+                      detail=f"{label}: {words}", created_at=now))
 
 
 def _mark_done(db: Session, patient: Patient, inbound: MessageLog, now) -> Response:
@@ -134,7 +151,8 @@ def outbox(patient_id: int, db: Session = Depends(get_db)) -> list[dict]:
         .order_by(MessageLog.created_at, MessageLog.id)
     ).all()
     return [
-        {"id": m.id, "direction": m.direction, "body": m.body, "created_at": m.created_at}
+        {"id": m.id, "direction": m.direction, "body": m.body, "created_at": m.created_at,
+         "author": m.author or ("template" if m.direction == "out" else None)}
         for m in rows
     ]
 

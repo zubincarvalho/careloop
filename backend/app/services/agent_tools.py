@@ -19,7 +19,7 @@ from app.services.reminders import preview_schedule
 from app.services.transcript import Line, find_quote
 
 MAX_SUMMARY_TRIES = 3
-NEEDS_DATE = ("test", "referral", "follow_up")
+NEEDS_DATE = ("test", "referral", "follow_up", "procedure")
 _START = {"start", "take", "begin", "continue", "keep", "use"}
 _STOP = {"stop", "skip", "discontinue", "hold", "quit"}
 _NOT_DRUGS = {"it", "a", "an", "the", "your", "this", "that", "them", "taking", "one", "two"}

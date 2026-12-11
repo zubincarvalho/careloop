@@ -65,6 +65,9 @@ Combines CareLoop with the soapnote service from the CS221 project. Requested by
 | CL-38 | Three-service dev | `make dev` starts soapnote on 8020, API on 8010 and app on 3010, and checks each `/health`. | Done | Medium |
 | CL-39 | Demo kit | `docs/DEMO.md` 3-minute script with fallbacks, and screenshots of the new screens. | Done | Medium |
 | CL-40 | Recorded agent runs | Replace the scripted runs in `fixtures/agent_runs/` with real recorded runs, and log real-mode eval numbers. Needs an API key. | To Do | High |
+| CL-41 | Procedures and do/don't items | New item types `procedure` and `instruction` for the visit agent, with fixed reminders, patient page sections and a surgery transcript fixture. | Done | High |
+| CL-42 | SMS chatbot with three severity levels | Emergency and needs-a-visit texts get fixed replies and staff alerts; routine questions get answers from the approved plan only, checked by code. | Done | High |
+| CL-43 | Real-mode chatbot check | With an API key, test Claude chatbot replies against the grounding check on a set of sample questions and log how many pass. | To Do | Medium |
 
 ## Syncing to GitHub Projects
 

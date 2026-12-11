@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from app.config import settings
 from app.db import get_db
 from app.models import CarePlan, Item
+from app.schemas import TASK_TYPES
 from app.services.clock import get_now
 
 router = APIRouter(tags=["patient"])
@@ -41,7 +42,9 @@ def patient_view(token: str, db: Session = Depends(get_db)) -> dict:
         "approved_at": plan.approved_at,
         "now": get_now(db),
         "summary_text": plan.summary_text,
-        "tasks": [_task(i) for i in plan.items if i.type != "warning_sign"],
+        "tasks": [_task(i) for i in plan.items if i.type in TASK_TYPES],
+        "procedures": [_task(i) for i in plan.items if i.type == "procedure"],
+        "instructions": [i.description for i in plan.items if i.type == "instruction"],
         "warning_signs": [i.description for i in plan.items if i.type == "warning_sign"],
     }
 
@@ -50,7 +53,7 @@ def patient_view(token: str, db: Session = Depends(get_db)) -> dict:
 def mark_done(token: str, item_id: int, db: Session = Depends(get_db)) -> dict:
     plan = approved_plan_for_token(db, token)
     item = db.get(Item, item_id)
-    if item is None or item.plan_id != plan.id or item.type == "warning_sign":
+    if item is None or item.plan_id != plan.id or item.type not in TASK_TYPES:
         raise HTTPException(404, "item not found")
     if item.status != "done":
         item.status = "done"
