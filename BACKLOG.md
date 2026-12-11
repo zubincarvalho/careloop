@@ -46,7 +46,7 @@ Milestones: **Alpha**, then **Beta**, then **Final**, built in that order.
 | CL-26 | Grounded patient Q&A | Stretch. Patient asks a question by SMS; answer only from the approved plan and escalate anything clinical. | To Do | Low |
 | CL-27 | Spanish summaries | Stretch. Summary and reminder templates in Spanish. | To Do | Low |
 | CL-28 | Caregiver access | Stretch. Second phone number per patient that receives the same reminders. | To Do | Low |
-| CL-29 | Final demo and report | Recorded demo video and final writeup with real metrics. | To Do | High |
+| CL-29 | Final demo and report | Recorded demo video and final writeup with real metrics. | Done | High |
 
 ## Visit agent
 

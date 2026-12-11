@@ -348,3 +348,12 @@
   - A test caught "Can I fly next week?" matching "no swimming for 1 week" on the word "week". Time words are now ignored when matching.
 - Checks: `make test` 155 passed, both e2e flows pass, and the visit flow now covers the chatbot and the amber alert. New screenshot `visit_phone_chat.png`; I checked it and `visit_alert.png` visually, plus a surgery patient page.
 - Not yet tested against real Claude: the chatbot's real-mode replies and the agent extracting the new types. That is CL-43 and CL-40, both waiting on API credits.
+
+## 2026-12-10 · CL-29: final report
+
+- `docs/writeups/final_report.tex` and `.pdf` cover Part 1, business context, requirements, architecture, demo and agentic setup, and Part 2, the reflection.
+- Marked Done at Zubin's request, with two parts of the task description not met:
+  - No demo video was recorded. The report says so and points to `docs/DEMO.md` and the two Playwright flows.
+  - Real-mode metrics are still pending, because the API account has no credits. Every real-mode row in the report says pending.
+- The "Was it worth it?" paragraph was drafted from this log for Zubin to check and reword.
+- The CI paragraph now says the repo was pushed to GitHub only at the end. No GitHub Actions run had happened when this was written.

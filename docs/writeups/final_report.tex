@@ -1,0 +1,362 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.75in]{geometry}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+
+\setlist{nosep,leftmargin=1.3em}
+\titlespacing*{\section}{0pt}{9pt}{3pt}
+\titlespacing*{\subsection}{0pt}{6pt}{2pt}
+\setlength{\parskip}{3.5pt}
+\setlength{\parindent}{0pt}
+
+\newcommand{\ep}[1]{\texttt{#1}}
+\newcommand{\todo}[1]{\textcolor{red!75!black}{\textbf{[#1]}}}
+
+\definecolor{func}{HTML}{A7F3D0}
+\definecolor{place}{HTML}{FDE68A}
+\definecolor{none}{HTML}{E5E7EB}
+\newcommand{\stat}[2]{{\setlength{\fboxsep}{1.5pt}\colorbox{#1}{\scriptsize #2}}}
+
+% Screenshot with caption, fixed height so rows line up
+\newcommand{\shot}[4]{%
+  \begin{minipage}[t]{#2\linewidth}\centering
+  \includegraphics[width=\linewidth,height=#3,keepaspectratio]{../screenshots/#1.png}\\[1pt]
+  {\scriptsize #4}
+  \end{minipage}}
+
+\lstset{basicstyle=\ttfamily\scriptsize, breaklines=true, frame=single, rulecolor=\color{gray!50}, columns=fullflexible, keepspaces=true}
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries CareLoop: Final Report}\\[3pt]
+From visit to follow-through: a staff-approved care plan, reminders and a grounded SMS assistant\\[2pt]
+CS146S Autumn 2026 Final Project \quad Zubin Carvalho \quad December 10, 2026
+\end{center}
+
+\vspace{-4pt}
+\part*{\large Part 1. Business Context and Requirements}
+\vspace{-6pt}
+
+\section*{1. Summary}
+CareLoop turns a doctor's visit into a care plan that clinic staff review and approve, then follows up with the patient by text until each step is done. A visit comes in as either a finished note or a recorded conversation. Claude drafts the plan items with an exact quote for each one. Staff edit and approve. Only then does the patient get a plain-language summary, a checklist link and timed SMS reminders. When the patient texts back, code sorts the message into three levels: emergencies and texts that may need a visit get fixed replies and a staff alert, and routine questions are answered by a chatbot that may only use the approved plan. A dashboard shows staff who is overdue and who needs a call.
+
+The project also connects to my CS221 project, a SOAP note generator. That model now runs as a separate HTTP service that routes each line of a visit conversation to Subjective, Objective, Assessment or Plan, and CareLoop's visit agent uses its output as a starting point.
+
+\section*{2. Problem and Business Context}
+After a visit, most of the work of getting better happens at home. Patients are told to start a medicine, book a scan, see a specialist or come back in six weeks, usually out loud or on a printed handout. Patients forget much of what they hear in a visit \cite{kessels}, and the clinic rarely learns a step was missed until the patient comes back without results or does not come back at all.
+
+Closing these loops is manual work today. When I worked as a medical assistant at an ENT practice, a large part of the day was calls like ``did you get your CT scheduled'' and ``which spray was I supposed to use twice a day.'' Missed steps lead to delayed diagnoses, repeat visits and empty appointment slots. Small practices cannot afford enterprise care management software or a dedicated care coordinator.
+
+\textbf{Value.} For the clinic: fewer incomplete workups and no-shows, fewer ``what was I supposed to do'' calls, and one place to see who has fallen behind. For the patient: a clear list of what to do and when, on the phone they already use, and a fast answer to simple questions about their own plan. A product like this could be sold per provider per month to independent outpatient practices. It sits between the visit and the patient's next steps and does not try to replace the EHR.
+
+\section*{3. Target Users and Context of Use}
+{\small
+\begin{tabularx}{\linewidth}{@{}p{2.6cm} X X@{}}
+\toprule
+\textbf{User} & \textbf{Context} & \textbf{Needs} \\
+\midrule
+Clinic staff: medical assistants, front desk, nurses & Right after a visit, between patients, at a desktop in a small ENT or primary care office & Turn the doctor's plan into a checklist in under two minutes; trust every item; see who needs a call today \\
+Physicians & Sign off on what goes out under their name & Nothing reaches a patient that they or their staff did not approve \\
+Patients and caregivers & At home over the following days and weeks, on a phone, often older or less comfortable with apps & Plain language, reminders at the right time, an easy way to say ``done'' or ask a question by text \\
+\bottomrule
+\end{tabularx}
+}
+
+\textbf{Example scenario.} Maria Lopez is seen for chronic sinusitis. The doctor starts a nasal spray, orders a CT within two weeks and says to come back after the scan. While Maria checks out, staff replay the visit in CareLoop. The agent drafts five items, flags that the follow-up has no date and asks staff about it. Staff answer ``six weeks'', approve, and Maria gets a text with her plan link. Two days later she gets a reminder to book the CT. She texts ``When is my CT due?'' and gets the date from her plan. Later she texts ``I have a fever'' and is told right away to call 911 or go to the ER if it is an emergency, while a red alert tells staff to call her.
+
+\section*{4. Requirements}
+\subsection*{4.1 Functional requirements}
+{\small
+\renewcommand{\arraystretch}{1.05}
+\begin{tabularx}{\linewidth}{@{}l X l@{}}
+\toprule
+\textbf{ID} & \textbf{Requirement} & \textbf{Status} \\
+\midrule
+FR1 & Staff paste a visit note; Claude extracts medications, tests, referrals, follow-ups and warning signs, each with an exact source quote. Items whose quote is not in the note are dropped. & \stat{func}{Functional} \\
+FR2 & Staff replay or paste a visit conversation. The soapnote service routes each line to S, O, A or P, and a visit agent drafts the plan with a visible step-by-step trace. & \stat{func}{Functional} \\
+FR3 & Staff edit, add and delete items, see each item's source line, and answer any question the agent raised. & \stat{func}{Functional} \\
+FR4 & A plain-language summary is built from approved item fields only, never the raw note, at grade 6 or lower. & \stat{func}{Functional} \\
+FR5 & Approval locks the plan, creates a patient link and schedules templated reminders. Approval is refused while an agent question is open. & \stat{func}{Functional} \\
+FR6 & Patients view their plan on a mobile page and mark tasks done. & \stat{func}{Functional} \\
+FR7 & Reminders go out by SMS on a schedule per item type: medicine, test, referral, follow-up, procedure and do or don't. & \stat{place}{Placeholder} \\
+FR8 & Inbound texts: DONE marks an item done; other texts go through three severity levels with fixed replies and staff alerts, or the grounded chatbot. & \stat{func}{Functional} \\
+FR9 & A clinic dashboard shows progress, next due item, overdue flags, red and amber alerts, and texts that need a reply. & \stat{func}{Functional} \\
+FR10 & Staff login, real SMS delivery and a hosted deployment. & \stat{none}{Not Started} \\
+\bottomrule
+\end{tabularx}
+}
+FR7 is a placeholder because texts go to a fake outbox shown on a simulated phone, and a dev clock button stands in for a background scheduler.
+
+\subsection*{4.2 Safety requirements}
+These are the rules that make an AI product acceptable in a clinic. Each is enforced in code and checked by a test, not left to the model.
+\begin{itemize}
+  \item \textbf{S1, human approval.} Every patient-facing send goes through one function, \ep{send\_plan\_message}, which raises unless \ep{plan.status == "approved"}. The agent can only write drafts.
+  \item \textbf{S2, no free model text to patients} except one narrow case. Reminders, escalation replies and confirmations are fixed templates. The chatbot may word an answer to a routine question, but code checks every number, month, drug-like word and advice word against the cited plan items before sending, and falls back to quoting the plan text if the check fails.
+  \item \textbf{S3, serious texts never reach a model first.} Warning-sign words are matched by code before any model runs. A model may raise a text to ``needs a visit'' but may never lower it.
+  \item \textbf{S4, traceability.} Every item carries an exact quote from its source. Every agent tool call is saved and shown to staff.
+  \item \textbf{S5, synthetic data only.} All notes and transcripts are invented, phone numbers are in the 555-010 test range and emails use example.com. A scanner runs as a pre-commit hook and in CI.
+\end{itemize}
+
+\subsection*{4.3 Non-functional requirements}
+\begin{itemize}
+  \item \textbf{Offline and free to test.} With \ep{LLM\_MODE=mock} and \ep{SOAP\_MODE=mock}, every test, eval and end-to-end flow runs with no API key and no network.
+  \item \textbf{Separation from the CS221 repo.} CareLoop talks to the soapnote service over HTTP only and never imports its code or PyTorch. In that repo I only added files, so the numbers in my CS221 report stay reproducible.
+  \item \textbf{Fits a serverless host.} The agent runs inside the streaming request and stops after 280 seconds, under Vercel's 300 second limit. The database can be SQLite or Postgres by connection string.
+\end{itemize}
+
+\subsection*{4.4 Success metrics}
+Only measured numbers appear below. ``Pending'' means the run has not happened.
+
+{\small
+\renewcommand{\arraystretch}{1.05}
+\begin{tabularx}{\linewidth}{@{}p{3.6cm} p{2.6cm} X@{}}
+\toprule
+\textbf{Metric} & \textbf{Target} & \textbf{Result} \\
+\midrule
+Extraction recall and precision, 12 notes, 50 items & $\geq$ 0.95 and $\geq$ 0.90 & Real mode: pending. Mock mode: 1.00 and 1.00, a harness check only. A deliberately degraded extractor scored 0.76 and 0.76 and failed the run, so the harness does catch regressions. \\
+Visit agent recall and precision, 6 transcripts, 31 items & same & Real mode: pending. Mock replay: 1.00 and 1.00, harness check only, with 2 staff questions raised and every plan left as a draft. \\
+Unapproved messages sent & 0 & 0. Five guard tests. Removing the guard made 2 of them fail, which shows they test the real path. \\
+Summary reading grade & $\leq$ 6 & Demo plan 4.1; agent summary for the sinusitis visit 4.7. Mock summaries over 12 fixtures ranged 1.5 to 6.3, 11 of 12 at or below 6. Real-mode grades: pending. \\
+Staff review time per note & $<$ 2 min & Pending: the classmate usability test, CL-24, was not run. \\
+Overdue items flagged in a 2-week run & 100\% & Pending: CL-25 not built. The e2e test does check that an item past its due date is flagged. \\
+\bottomrule
+\end{tabularx}
+}
+
+\section*{5. Final Architecture}
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[
+  font=\small,
+  box/.style={draw, rounded corners=3pt, align=center, minimum height=0.95cm, text width=2.55cm, fill=#1},
+  box/.default=white,
+  llm/.style={box=orange!18, very thick, draw=orange!70!black},
+  ext/.style={box=gray!12, dashed},
+  arr/.style={-{Stealth[length=2mm]}, thick},
+  lab/.style={font=\scriptsize\itshape, fill=white, inner sep=1pt}
+]
+\node[box=blue!8] (staff) at (0,0) {Staff pages\\\scriptsize Next.js};
+\node[box=blue!8] (pweb) at (0,-1.6) {Patient page\\\scriptsize token link};
+\node[box=blue!8] (phone) at (0,-3.2) {Simulated phone\\\scriptsize \ep{/dev/phone}};
+\node[box=green!10] (api) at (4,0) {FastAPI\\\scriptsize routers, approval guard};
+\node[box=green!10] (db) at (4,-1.6) {SQLite or Postgres\\\scriptsize plans, items, steps};
+\node[box=green!10] (rem) at (4,-3.2) {Reminder runner\\\scriptsize dev clock};
+\node[llm] (agent) at (8,0.4) {Visit agent\\\scriptsize tool loop, 8 tools};
+\node[llm] (ext) at (8,-1.0) {Extraction and\\summary services};
+\node[llm] (sms) at (8,-2.6) {SMS webhook\\\scriptsize triage, chatbot};
+\node[ext] (soap) at (12,0.4) {soapnote service\\\scriptsize CS221 router, FLAN-T5};
+\node[ext] (claude) at (12,-1.3) {Claude API\\\scriptsize or mock replay};
+\node[ext] (out) at (12,-3.2) {Fake SMS outbox\\\scriptsize Twilio stub};
+\begin{scope}[on background layer]
+\node[draw=green!50!black, rounded corners, inner sep=5pt, fit=(api)(rem)(agent)(sms), label={[font=\scriptsize\bfseries, anchor=south east]north east:CareLoop backend}] {};
+\end{scope}
+\draw[arr, <->] (staff) -- node[lab, above] {REST, SSE} (api);
+\draw[arr, <->] (pweb) -- (api.south west);
+\draw[arr, <->] (api) -- (db);
+\draw[arr] (db) -- (rem);
+\draw[arr, <->] (api.east) -- (agent.west);
+\draw[arr, <->] (api.south east) -- (ext.west);
+\draw[arr, <->] (agent) -- node[lab, above] {HTTP} (soap);
+\draw[arr, <->] (agent.south east) -- (claude.north west);
+\draw[arr, <->] (ext) -- (claude);
+\draw[arr, <->] (sms.east) -- (claude.south west);
+\draw[arr] (rem) -- node[lab, below, pos=0.35] {templated reminders} (out);
+\draw[arr] (sms.south east) -- (out.north west);
+\draw[arr, <->] (phone) -- node[lab, below, pos=0.5] {inbound texts} (sms.south west);
+\end{tikzpicture}
+\caption{Final components. Orange boxes call Claude; dashed boxes are outside services. Every arrow toward the patient passes the approval guard in the API.}
+\end{figure}
+
+\textbf{Data flow for a visit conversation.}
+\begin{enumerate}
+  \item Staff pick a patient and paste or replay a synthetic transcript. \ep{POST /visits/transcript} queues the visit.
+  \item The page opens \ep{GET /visits/\{id\}/events}. That request claims the visit with one atomic update, runs the agent in a worker thread and streams each step as a server-sent event.
+  \item The agent is a manual Claude tool loop capped at 10 tool calls. Claude picks the next tool; the tools are plain, tested Python functions: \ep{get\_soap\_draft}, \ep{extract\_items}, \ep{verify\_quotes}, \ep{check\_conflicts}, \ep{score\_readability}, \ep{rewrite\_summary}, \ep{propose\_schedule} and \ep{ask\_staff}. Quotes are verified before saving even if the agent skips that step.
+  \item The draft, the routed transcript and any staff questions appear on the review page. Staff edit, answer and approve. Approval creates the reminders.
+  \item Reminders and replies go through the guarded sender. Inbound texts hit \ep{POST /webhooks/sms}.
+\end{enumerate}
+
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[
+  font=\small,
+  box/.style={draw, rounded corners=3pt, align=center, minimum height=0.85cm, text width=#1},
+  box/.default=2.6cm,
+  arr/.style={-{Stealth[length=2mm]}, thick},
+  lab/.style={font=\scriptsize\itshape, fill=white, inner sep=1pt}
+]
+\node[box=2.0cm, fill=blue!8] (in) at (0,0) {Patient text};
+\node[box=2.4cm, fill=gray!10] (done) at (3.2,1.3) {DONE?\\\scriptsize mark item done};
+\node[box=2.6cm, fill=red!12] (em) at (3.2,0) {Warning-sign words\\\scriptsize code only};
+\node[box=2.6cm, fill=orange!15] (nv) at (7.0,0) {Needs-visit words\\\scriptsize code, or Claude raises};
+\node[box=2.6cm, fill=green!12] (rt) at (10.8,0) {Routine\\\scriptsize reschedule or question};
+\node[box=2.6cm, fill=red!6, below=0.55cm of em] (emr) {Fixed 911 / ER reply\\red alert};
+\node[box=2.6cm, fill=orange!6, below=0.55cm of nv] (nvr) {Fixed ``call to schedule''\\amber alert};
+\node[box=2.6cm, fill=green!6, below=0.55cm of rt] (bot) {Chatbot from approved plan\\grounding check or quote};
+\draw[arr] (in) -- (em);
+\draw[arr] (in.north) |- (done);
+\draw[arr] (em) -- node[lab, above] {no} (nv);
+\draw[arr] (nv) -- node[lab, above] {no} (rt);
+\draw[arr] (em) -- node[lab, right] {match} (emr);
+\draw[arr] (nv) -- node[lab, right] {match} (nvr);
+\draw[arr] (rt) -- (bot);
+\end{tikzpicture}
+\caption{Three severity levels for inbound texts. If the plan does not answer a question, the patient gets a fixed ``passed to your care team'' reply and staff are flagged.}
+\end{figure}
+
+\textbf{Stack.} Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2, the \ep{anthropic} SDK with \ep{claude-opus-5-5}, \ep{textstat} and \ep{rapidfuzz} on the backend. Next.js app router, TypeScript and Tailwind on the frontend. pytest, Playwright, Ruff, ESLint and GitHub Actions for checks. The soapnote service is FastAPI around my CS221 TF-IDF classifier, Viterbi, greedy and vote routers, and fine-tuned FLAN-T5-base.
+
+\subsection*{5.1 Design changes since the proposal}
+{\small
+\renewcommand{\arraystretch}{1.05}
+\begin{tabularx}{\linewidth}{@{}p{3.3cm} p{3.6cm} X@{}}
+\toprule
+\textbf{Area} & \textbf{Proposal and spec} & \textbf{Final, and why} \\
+\midrule
+Input & Pasted visit note only & Also a visit conversation, routed by the CS221 soapnote service and drafted by a Claude visit agent. This joined my two projects and makes the review step faster to trust, since each item links to its source line. \\
+LLM in the loop & Two single calls, extraction and summary & Added a tool-using agent. Claude only picks tools and proposes items; quote checks, conflict checks, readability and scheduling are code. \\
+Patient questions & Stretch goal & Built as the grounded chatbot with three severity levels. This needed an approved exception to the ``templates only'' rule, limited to routine answers that pass a code check. \\
+Item types & Five & Seven: added \ep{procedure} for booked surgeries and \ep{instruction} for do and don't rules, each with its own reminder template. \\
+Database & Postgres on Neon & SQLite locally; Postgres supported by connection string but not yet tested against a live server. \\
+Background work & Reminder worker every minute; FastAPI background task for the agent & Dev clock button for reminders, so the demo can fast-forward time. The agent runs inside the streaming request, since a serverless host may stop a background task after the response. \\
+Hosting and auth & Vercel, Render, Clerk, Twilio & Not done. Runs locally with \ep{make dev}. Staff user is hardcoded and SMS goes to a fake outbox. \\
+Dev setup & Docker Compose & A Makefile that starts three processes and waits on each \ep{/health}. Docker was not needed and was off on my machine. \\
+\bottomrule
+\end{tabularx}
+}
+
+\section*{6. Demo}
+The full click-by-click script is in \ep{docs/DEMO.md}. No demo video was recorded; the script and the two Playwright flows stand in for it. Every screenshot below comes from the running app, captured by a Playwright test with invented patients.
+
+\begin{figure}[h!]
+\centering
+\shot{dashboard}{0.32}{3.0cm}{1. Clinic dashboard}\hfill
+\shot{review}{0.32}{3.0cm}{2. Review items with source quotes}\hfill
+\shot{summary}{0.32}{3.0cm}{3. Summary with reading grade}\\[5pt]
+\shot{visit_trace}{0.32}{3.6cm}{4. Routed transcript and live agent trace}\hfill
+\shot{visit_compare}{0.32}{3.6cm}{5. Greedy vs Viterbi routing}\hfill
+\shot{visit_review}{0.32}{3.6cm}{6. Agent draft with staff question}\\[5pt]
+\shot{patient}{0.15}{3.2cm}{7. Patient page}\hfill
+\shot{phone}{0.15}{3.2cm}{8. Reminder and DONE}\hfill
+\shot{visit_phone_chat}{0.15}{3.2cm}{9. Chatbot and needs-a-visit}\hfill
+\shot{visit_phone_fever}{0.15}{3.2cm}{10. Emergency reply}\hfill
+\shot{visit_alert}{0.34}{3.2cm}{11. Red and amber staff alerts}
+\caption{The working build. 1 to 3 and 7 to 8 are the note flow; 4 to 6 and 9 to 11 are the visit agent and SMS chatbot.}
+\end{figure}
+
+\textbf{Demo flow, about 3.5 minutes.} Replay the sinusitis visit for Maria Lopez; each line gets an S, O, A or P chip from the CS221 router, and on this visit Viterbi and greedy disagree on 6 of 16 lines. The agent trace shows seven steps and a question about the undated follow-up. Staff open the draft, click an item's ``Line 9'' link to see its source, answer the question and approve. The dev clock advances two days and the CT reminder appears on the phone. ``When is my CT due?'' gets the date from the plan. ``My nose is getting worse'' gets the fixed call-to-schedule reply and an amber alert. ``I have a fever'' gets the fixed emergency reply and a red alert at the top of the dashboard. Two Playwright tests, \ep{demo\_flow.spec.ts} and \ep{visit\_flow.spec.ts}, run these flows end to end.
+
+\section*{7. Agentic Readiness Setup}
+I built the repo so that an agent could work through the backlog with little steering and so that its mistakes would show up in checks rather than in my review.
+\begin{itemize}
+  \item \textbf{\ep{CLAUDE.md} as the contract.} It holds the architecture, data model, reminder templates, commands and six numbered hard rules. Rules I could not check in code went here, like ``do not edit \ep{fixtures/expected/}; if a label looks wrong, tell Zubin.'' A short excerpt is in Appendix A.
+  \item \textbf{\ep{BACKLOG.md} and \ep{DEVLOG.md}.} The backlog has 43 tasks with IDs, priorities and milestones. After each task the agent sets its status, commits as ``CL-NN: title'' and writes a log entry with every judgment call and every number it measured. The rule ``never write a number you didn't get from a run, use pending'' kept the log honest.
+  \item \textbf{A kickoff prompt.} \ep{KICKOFF\_PROMPT.md} told the agent to work CL-01 to CL-16 in order, run tests after each, and stop at the alpha for my review.
+  \item \textbf{Mock modes for every outside service.} Claude calls return fixture outputs, the soapnote client returns responses recorded once from the real service, and agent runs replay from \ep{fixtures/agent\_runs/}. The whole suite runs offline in about 6 seconds.
+  \item \textbf{Tests at three levels.} 155 pytest tests, including the five approval guard tests; two eval harnesses with pass thresholds and exit codes; and two Playwright flows that click through the real UI.
+  \item \textbf{Hooks and CI.} \ep{.githooks/pre-commit} runs the PHI scanner on staged files and blocks any real-looking phone, email, SSN or date of birth. \ep{.github/workflows/ci.yml} runs lint, tests, the PHI scan, both evals, both e2e flows, and a real-mode eval job that only runs when the API key secret is set.
+  \item \textbf{Design targets.} \ep{docs/design/} has the six mockups. Playwright screenshots use the same file names and sizes so the agent could compare them side by side.
+  \item \textbf{Hard boundary to the CS221 repo.} The soapnote API is written down in \ep{docs/soapnote\_api.md}, so the agent did not have to read the other codebase to call it.
+\end{itemize}
+
+\newpage
+\part*{\large Part 2. Project Reflection}
+\vspace{-6pt}
+
+\section*{Tools and models}
+I used Claude Code in the terminal with Claude Opus 5.5 for almost all of the work: planning, writing the proposal and spec in LaTeX, mockups, the alpha build, the visit agent and chatbot, and this report. The app itself calls \ep{claude-opus-5-5} through the Anthropic SDK. Most of the build happened in long sessions where the agent worked through backlog tasks, committing after each one, while I reviewed the log and screenshots and made product calls.
+
+\section*{How the guardrails performed}
+\textbf{What paid off most.}
+\begin{itemize}
+  \item \textbf{End-to-end tests found what unit tests missed.} The first Playwright run found an item edit that failed silently with a 422, a reminder that read ``Time to schedule your schedule CT scan'', and stretched chat bubbles. Later, the visit flow test caught a race where it counted messages before the thread loaded.
+  \item \textbf{One guarded send function plus a mutation check.} Putting every patient-facing send behind one function made rule 2 easy to test. Asking the agent to remove the guard and confirm tests fail, 2 of 5 did, gave me real confidence the guard test was not a no-op.
+  \item \textbf{Mock modes.} Because everything had a mock, the agent could build and test the whole product without an API key. This mattered more than I expected; see below.
+  \item \textbf{The DEVLOG.} Reading one entry per task was much faster than reading diffs, and it surfaced decisions I would have missed, like adding endpoints the spec did not list, a welcome text that carries the patient link, and a fixture label I may have gotten wrong.
+  \item \textbf{Specific tests for the chatbot.} A test caught ``Can I fly next week?'' matching ``no swimming for 1 week'' on the word ``week''. Without it the bot would have confidently answered the wrong question.
+\end{itemize}
+
+\textbf{What felt like overhead or did not work as intended.}
+\begin{itemize}
+  \item \textbf{CI ran late.} The workflow's steps all passed locally the whole time, but the repo was only pushed to GitHub, at \ep{github.com/zubincarvalho/careloop}, when the project was finished. For most of the build, CI never ran on GitHub, and required checks on main never protected any work.
+  \item \textbf{Mock evals score 1.00 by construction.} They prove the harness works, and the degraded-extractor test proves it can fail, but they say nothing about real accuracy.
+  \item \textbf{The docs style rules} took extra rounds of edits for small gains.
+  \item \textbf{The backlog drifted once I changed direction.} The Visit agent milestone was added outside the Beta order, and CL-26, grounded Q\&A, was effectively built as CL-42 while still marked To Do.
+\end{itemize}
+
+\section*{Where agents gave leverage, and where I stepped in}
+The highest leverage was turning a clear spec into working, tested code: the alpha, 16 tasks, was built in one session with a commit per task, and the visit agent integration across two repos took about a day. The agent was also good at mechanical but fiddly work like TikZ diagrams, Playwright screenshot capture at mockup sizes, and keeping three services' ports and health checks in sync.
+
+I had to step in on product and safety decisions. Examples: whether the chatbot could write free text at all, which meant rewriting CLAUDE.md rule 4 with a narrow exception; choosing three severity levels; and deciding that FLAN-T5's SOAP draft is shown for reference only after it invented ``a 74-year-old male'' that was not in the transcript. I also handled the API account, the key and credits, and reviewed every screenshot.
+
+\section*{Successes, challenges and insights}
+\begin{itemize}
+  \item \textbf{Success: two class projects joined over a clean boundary.} The CS221 model became an HTTP service by adding files only, so the numbers in that report are untouched. The router comparison on the Visit page made the research visible in a product.
+  \item \textbf{Challenge: real Claude has never run end to end.} The key worked, but the account had no credits, and the API returned ``credit balance is too low''. So all agent runs in the demo are scripted replays labeled as such, and every real-mode metric above is pending. Building mock-first meant this did not block the demo, but it is the biggest gap in the project.
+  \item \textbf{Insight: let the model choose, and let code check.} The agent is safer and easier to test because Claude only picks the next tool and proposes items, while quote checks, conflict checks and scheduling are deterministic. The same idea shaped the chatbot: Claude words the answer, and code decides whether it may be sent.
+  \item \textbf{Insight: writing the rules before the code forced decisions early,} like SQLite for the alpha and a fake outbox instead of Twilio.
+\end{itemize}
+
+\section*{Recurring failures}
+\begin{itemize}
+  \item \textbf{Context limits.} Long sessions ran out of context and had to continue from a summary. The DEVLOG and BACKLOG made this survivable because state lived in the repo, not the chat. This is a model and harness limit; repo structure reduced its cost.
+  \item \textbf{Small factual slips.} The agent once logged 156 tests when the run said 155, and a wait script once followed the wrong output file. Both were caught by rerunning, which argues for writing numbers straight from command output.
+  \item \textbf{Silent regressions in UI behavior.} These were caught by the e2e tests, not by the model. A verification loop solved this, not a better model.
+  \item \textbf{Environment friction.} Starting a local Postgres was blocked by the permission check and Docker was off, so Postgres support is untested. Port 8000 was taken by another process, so the ports moved to 8010 and 3010.
+  \item \textbf{Mild over-building.} The agent sometimes added endpoints or tables the spec did not list. Each was logged with a reason, so I could review it, and most were needed by a mockup.
+\end{itemize}
+
+\section*{Not implemented, and still mocked}
+\textbf{Not implemented:} 40-note fixture set, CL-17; prompt iteration on real results, CL-19; deployment, CL-20; Clerk login, CL-21; real Twilio, CL-22; background reminder worker, CL-23; classmate usability test, CL-24; simulated two-week run, CL-25; Spanish and caregiver access, CL-27 and CL-28; recorded real agent runs and real chatbot checks, CL-40 and CL-43.
+
+\textbf{Still mocked:} Claude calls in the demo, which use fixture outputs and scripted agent replays; SMS, which goes to a fake outbox and simulated phone; time, which moves by a dev clock button; and the staff user, \ep{staff-demo}. The soapnote service runs for real in \ep{make dev}, with saved responses as a fallback.
+
+\section*{Was it worth it?}
+Yes. The scope felt right for a final project: big enough that I had to plan the repo for an agent, and small enough that the core flow worked by the alpha. From the log: the alpha took one day of agent sessions and the visit agent and chatbot took one more. The hard part was less the code and more deciding where the model is allowed to speak to a patient, and proving in tests that it cannot do so without approval.
+
+\renewcommand{\refname}{\normalsize References}
+\begin{thebibliography}{1}\small
+\bibitem{kessels} R.~P.~C. Kessels. Patients' memory for medical information. \emph{Journal of the Royal Society of Medicine}, 96(5):219--222, 2003.
+\end{thebibliography}
+
+\section*{Appendix A. Excerpt from \ep{CLAUDE.md}}
+\begin{lstlisting}
+## Hard rules
+
+1. Synthetic data only. Never read, request, generate from, or commit real patient
+   data. All notes live in fixtures/ and are invented. Fake phone numbers use the
+   +1555010xxxx range only. Fake emails use @example.com only.
+2. Nothing reaches a patient without staff approval. Any code path that sends or
+   shows patient-facing text must check plan.status == "approved". There is a test
+   for this; never weaken it.
+3. Do not edit fixtures/expected/ to make the eval pass. If a label looks wrong,
+   stop and tell Zubin.
+4. Reminder text is templated, never LLM-generated. ... The one exception is the SMS
+   chatbot's answer to a routine question: Claude may word it, but only from the
+   approved plan, and code checks it against the cited plan items before it is
+   sent, falling back to quoted plan text. Serious texts never reach the chatbot.
+5. Keep code simple and readable. No premature abstraction.
+6. After finishing each task in BACKLOG.md, update its status there and append a
+   short entry to DEVLOG.md.
+\end{lstlisting}
+
+\textbf{Pre-commit hook}, \ep{.githooks/pre-commit}:
+\begin{lstlisting}
+#!/usr/bin/env bash
+# Block commits that add anything shaped like real phone numbers, emails, SSNs or DOBs.
+set -e
+cd "$(git rev-parse --show-toplevel)"
+uv run --project backend python scripts/phi_scan.py --staged
+\end{lstlisting}
+
+\end{document}
